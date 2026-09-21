@@ -29,20 +29,14 @@ AIRTAG.CONFIG = {
     shard: "04/16",
   },
 
-  /* The $VEDANT token (Solana / pump.fun).
-   *
-   * CA INTENTIONALLY UNSET — the contract address has been removed
-   * from the site and will be bound at launch. While `ca` is empty
-   * the token module sits in a STANDBY state (no address shown, no
-   * polling) and the mission-bar chip reads "CA PENDING".
-   *
-   * TO RE-ARM: set `ca` to the Solana mint below. The token module,
-   * mission-bar chip, pump/dex/solscan links, and DexScreener
-   * telemetry all resume automatically — every URL is derived from
-   * `ca` at runtime, so this is the only edit needed. */
+  /* The $VEDANT token (Solana / pump.fun). Market data is polled
+   * live from DexScreener; every endpoint and link (pump.fun,
+   * DexScreener, Solscan) is derived from `ca` at runtime. The
+   * panel walks PRE-LAUNCH → LIVE honestly as a pool is indexed.
+   * (Set `ca` to "" to return the module to STANDBY.) */
   TOKEN: {
     symbol: "VEDANT",
-    ca: "",
+    ca: "CTTjgdwSMe5rCaBEKYv7nTMzYpJ9M4DAWZwKaq2Mpump",
     chain: "solana",
     pollMs: 30_000,
   },
@@ -183,7 +177,7 @@ AIRTAG.CONFIG = {
     "rule engine R-07 armed: notional ≥ $500K · risk ≥ 85",
     "entity registry: 12 chain-watched custodial wallets · 6 instant-swap services (sim)",
     "stablecoin lane: USDC · USDT balance-delta decoding enabled",
-    "$VEDANT token module: STANDBY — contract address not yet bound (pending launch)",
+    "$VEDANT token module: live DexScreener pool telemetry bound to CA CTTjgd…Mpump",
     "signal-scope: polar risk projection · entity azimuth × notional radius",
     "kernel: 7 detection engines · 2 data lanes · vector clock synchronized",
   ],

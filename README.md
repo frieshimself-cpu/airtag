@@ -8,19 +8,20 @@ Crypto.com, Bitget, Kraken) and instant-swap services on Solana mainnet.
 
 ## $VEDANT token
 
-The console carries a token module (`MOD·00`) for the project's Solana /
-pump.fun token. **The contract address is currently unset** — it has been
-removed from the site pending launch, so the module sits in a **STANDBY**
-state (no address shown, no network calls) and the mission-bar chip reads
-`CA PENDING`.
+The console carries a live token module (`MOD·00`) bound to the project's
+Solana / pump.fun token:
 
-**To re-arm:** set `ca` in `CONFIG.TOKEN` (`assets/js/config.js`) to the Solana
-mint. Every endpoint and link (DexScreener, pump.fun, Solscan) is derived from
-`ca` at runtime, so that single edit brings the whole module back online. Once
-bound, the panel polls DexScreener every 30 s: while no pool is indexed it
+```
+CA: CTTjgdwSMe5rCaBEKYv7nTMzYpJ9M4DAWZwKaq2Mpump   ($VEDANT · Solana)
+```
+
+Every endpoint and link (DexScreener, pump.fun, Solscan) is derived from `ca`
+at runtime. The panel polls DexScreener every 30 s: while no pool is indexed it
 shows an honest `PRE-LAUNCH · AWAITING LIQUIDITY POOL` state, and the moment a
 pair is indexed it renders live price, 24h change, market cap, liquidity, 24h
-volume, buy/sell pressure and a price trace.
+volume, buy/sell pressure and a price trace. The CA is one-click copyable from
+the mission bar. (Set `ca` to `""` in `CONFIG.TOKEN` to return the module to
+STANDBY.)
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
