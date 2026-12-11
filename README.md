@@ -1,153 +1,119 @@
-# VEDANT
+# GLASSHOUSE
 
-**V**erifiable **E**xchange-flow **D**etection, **A**ttribution & **N**etwork **T**racing — Solana edition
+**A market maker with nothing to hide.**
 
-A dark-terminal HUD console for detecting and tracing funds moving through
-centralized exchanges (Binance, Coinbase, Bybit, OKX, KuCoin, Gate.io, MEXC,
-Crypto.com, Bitget, Kraken) and instant-swap services on Solana mainnet.
-
-## $VEDANT token
-
-The console carries a live token module (`MOD·00`) bound to the project's
-Solana / pump.fun token:
+GLASSHOUSE takes a memecoin's pump.fun creator rewards, splits them across a set of
+public wallets, and spends them on the chart. It publishes every wallet, every
+transfer and every trade on a hash-chained ledger that anyone can verify.
 
 ```
-CA: CTTjgdwSMe5rCaBEKYv7nTMzYpJ9M4DAWZwKaq2Mpump   ($VEDANT · Solana)
+ traders ──► creator rewards ──► VAULT ──┬─► W01 ─┐
+                (pump.fun)        claim  ├─► W02 ─┤
+                                  split  ├─► …   ─┼─► buys on the chart
+                                         └─► W08 ─┘
+                     every step ──► ledger (sha-256 chain + Solana tx sig) ──► website
 ```
 
-Every endpoint and link (DexScreener, pump.fun, Solscan) is derived from `ca`
-at runtime. The panel polls DexScreener every 30 s: while no pool is indexed it
-shows an honest `PRE-LAUNCH · AWAITING LIQUIDITY POOL` state, and the moment a
-pair is indexed it renders live price, 24h change, market cap, liquidity, 24h
-volume, buy/sell pressure and a price trace. The CA is one-click copyable from
-the mission bar. (Set `ca` to `""` in `CONFIG.TOKEN` to return the module to
-STANDBY.)
-
-```
-┌────────────────────────────────────────────────────────────────────┐
-│  browser (zero-dependency static SPA)                              │
-│                                                                    │
-│  ┌───────────────────────────────┐  ┌───────────────────────────┐  │
-│  │ rpc.js — data plane           │  │ detect.js                 │  │
-│  │  · JSON-RPC failover chain    │  │  D-01 deposit-addr infer  │  │
-│  │  · token-bucket rate limiter  │  │  D-02 burst detector      │  │
-│  │  · websocket lane:            │  │  D-03 round-notional      │  │
-│  │    slotSubscribe +            │  │  D-04 bridge exposure     │  │
-│  │    logsSubscribe(mentions)    │  │  + swap-sim layer [HEUR]  │  │
-│  └──────────────┬────────────────┘  └─────────────┬─────────────┘  │
-│  ┌──────────────┴────────────────┐  ┌─────────────┴─────────────┐  │
-│  │ decode.js — tx normalization  │  │ trace.js — temporal taint │  │
-│  │  SOL balance deltas ·         │  │  walk (causality-window   │  │
-│  │  USDC/USDT token deltas ·     │  │  BFS over account graph)  │  │
-│  │  counterparty extraction      │  │                           │  │
-│  └──────────────┬────────────────┘  └─────────────┬─────────────┘  │
-│                 └───────── unified event feed ────┘                │
-│      netflow chart · TPS chart · topology · alerts · exposure      │
-└────────────────────────────────────────────────────────────────────┘
-       │ HTTPS + WSS (public, keyless)
-   solana JSON-RPC (publicnode → mainnet-beta failover) · CoinGecko
-```
-
-## What is real vs. simulated
-
-Every feed row carries a `SRC` tag:
-
-| SRC | Meaning |
+| Folder | What it is |
 |---|---|
-| `WS` | Pushed live by `logsSubscribe` on a priority-1 custodial wallet, then hydrated with `getTransaction` and decoded. Chain-attested; signature links to Solscan. |
-| `RPC` | Found by the polling rotation (`getSignaturesForAddress` with per-wallet cursors), hydrated and decoded the same way. Chain-attested. |
-| `HEUR` | Output of the simulation layer. Instant-swap services rotate per-order deposit addresses and publish no wallet set, so their rows are statistically plausible synthetic intercepts — illustrative, not chain-attested. |
+| `engine/` | Node.js bot. Claims rewards, funds the wallets, trades through Jupiter, writes the ledger and serves a read-only public API. |
+| `site/` | Static website (no build step). Reads the API and shows the live chart, wallets, ledger, strategy and rules. Deploys to Vercel as-is. |
 
-**Real subsystems:**
+---
 
-- **Data plane** (`rpc.js`) — JSON-RPC with endpoint failover (publicnode →
-  mainnet-beta), a global token bucket (2.5 rps) shared by every consumer,
-  429/5xx cool-down rotation, and a WebSocket lane (`slotSubscribe` for the
-  live slot counter, `logsSubscribe` with `mentions` filters for push
-  detection on hot wallets) with auto-reconnect. Plane state is honest:
-  `WS-LIVE` → `RPC-POLL` → `REPLAY (synthetic)`.
-- **Transaction decoding** (`decode.js`) — native SOL deltas from
-  `pre/postBalances` (fee-corrected for the fee payer), USDC/USDT deltas from
-  `pre/postTokenBalances` matched by owner, dominant-leg selection,
-  counterparty extraction (largest opposite-sign delta, program accounts
-  excluded), and bridge-program tagging (Wormhole, deBridge, Allbridge).
-- **Trace console** (`trace.js`) — account-model chains have no UTXO graph,
-  so the walk is *temporal*: from a root address (or a signature's primary
-  debtor), collect outgoing SOL transfers, then examine each counterparty's
-  transactions **after** the funds arrived and follow them, depth-limited and
-  request-budgeted. Hops landing on watchlisted wallets are custodial hits.
-- **Detector D-01** — an intermediate that forwards ≥85% of received value
-  into a labeled hot wallet within 2h is attributed as that exchange's
-  deposit address and registered (visible in the D-01 registry panel).
-- **Detectors D-02/03/04** — burst detection (≥3 arrivals per entity in 90s),
-  round-notional signatures, bridge exposure. All feed the composite risk
-  score applied to real and simulated events alike.
-- **Network telemetry** — SOL price (CoinGecko), epoch progress, live slot,
-  and the throughput panel built from `getRecentPerformanceSamples`.
-- **Live systems strip** — the eight HUD gauges are wired to real runtime
-  internals: the RPC token-bucket level, ingest-queue depth, active WebSocket
-  subscription count, event-store size, event throughput/min, cumulative
-  detector hits, active endpoint + latency, and a monotonic vector clock.
-- **Signal-scope** (`scope.js`) — a rotating polar projection of the live
-  event stream (azimuth = entity, radius = log-notional, hue = direction).
-- **Activity matrix** (`heatmap.js`) — entity × 24-hour USD-notional heatmap
-  on a validated single-hue sequential ramp.
-- **Threat index** — a composite of recent risk, active alerts, whale and
-  bridge presence, driving the mission-bar meter (NOMINAL → CRITICAL).
+## The rules (enforced in code)
 
-The watchlist consists of publicly documented exchange wallets (labels from
-Solscan/SolanaFM and public incident reports); labels can go stale and are
-disclosed as such.
+| Rule | Where |
+|---|---|
+| **Fees only.** The engine only moves SOL it claimed as creator rewards. It tracks claimed minus distributed, and the vault never sends more than that. | `engine/src/engine.js` → `distribute()` |
+| **Published before it trades.** The engine writes the full wallet set to the ledger as a `manifest` entry at boot, before any trade. Any change to the wallets writes a new manifest. | `publishManifest()` |
+| **No trading against ourselves.** A direction lock: after any buy, none of the wallets may sell for `DIRECTION_COOLDOWN_SEC`, and the reverse. Our wallets can never sit on both sides of a move to fake volume. | `engine/src/guards.js` |
+| **Hard caps.** Max per trade, max per day and max slippage. A restart rebuilds the caps and the lock from the ledger, so it can't reset them. | `guards.js`, `restore()` |
+| **Tamper-evident.** `hash = sha256(prevHash + canonical(entry))`. Change one line of history and every hash after it breaks. Each trade also carries its Solana signature. | `engine/src/ledger.js`, `site/assets/js/verify.js` |
 
-## Running
+## Strategies
 
-No build step, no dependencies. Serve the directory (recommended) or open
-`index.html` directly:
+| `STRATEGY` | Behaviour |
+|---|---|
+| `buyback` | Steady TWAP: buys `TWAP_SLICE_FRACTION` of the budget every `TWAP_INTERVAL_SEC`. |
+| `defend` *(default)* | Holds its budget and buys dips. When the price falls `DIP_THRESHOLD_PCT` below its high over `DIP_WINDOW_MIN`, it buys, sized by the depth of the dip (25% of budget at 1× the threshold, up to 100% at 4×). Once idle budget passes `IDLE_BUDGET_SOL`, it falls back to TWAP. |
+| `mm` | Two-sided band around an EMA. Buys below the band and sells small slices of inventory above it. Sells only fill against outside buyers, and the direction lock still applies. Can't be combined with `BOUGHT_TOKENS=burn`. |
 
-```sh
-python3 -m http.server 8080
-# → http://localhost:8080
+`BOUGHT_TOKENS=burn` burns every token right after the buy. The token-program check means this works for classic SPL and Token-2022 mints.
+
+---
+
+## Run the engine
+
+Requires Node 20+.
+
+```bash
+cd engine
+npm install
+cp .env.example .env          # then edit TOKEN_MINT, RPC_URL, strategy…
+npm run import-creator        # paste the deployer wallet's base58 secret (read from stdin, not saved in history)
+npm run wallets -- 8          # creates 8 executor keypairs in keys/wallets/
+npm test                      # 15 tests: strategy, guards, ledger, engine
+npm start
 ```
 
-## Deploying to Vercel
+`DRY_RUN=true` is the default. In dry run the engine fetches real prices and Jupiter
+quotes and logs what it *would* do, marked `dryRun`, from a virtual
+`DRY_RUN_BUDGET_SOL`. It sends no transactions. Set `DRY_RUN=false` once the logs look right.
 
-The repo ships a `vercel.json` (static output, hardened headers, a CSP scoped
-to the upstream RPC/price APIs incl. WebSocket origins, cache rules for
-`assets/`). No framework, no build command, no environment variables.
+**Claiming:**
+- `CLAIM_MODE=pumpportal` claims pump.fun creator rewards on a timer through
+  PumpPortal's local-transaction API. The engine builds the transaction remotely and
+  signs it locally, so the key never leaves the box.
+- `CLAIM_MODE=none` treats any SOL that arrives in the vault as rewards. Only use this
+  if the vault is a dedicated wallet you send rewards to manually.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ffrieshimself-cpu%2Fairtag)
+**Ops notes:**
+- Use a paid RPC (Helius, Triton, QuickNode). The public one rate-limits hard.
+- Run it on a small VPS or Railway/Fly with a persistent disk for `data/ledger.jsonl`.
+  Back up `keys/` and `data/`. `.gitignore` already excludes both.
+- Fund each executor wallet with ~0.01 SOL first so it can pay fees and token-account rent.
 
-**One-off from the CLI:**
+### Public API (read-only, never exposes keys)
 
-```sh
-npx vercel          # preview deployment
-npx vercel --prod   # production deployment
+| Endpoint | Returns |
+|---|---|
+| `GET /api/state` | wallets + balances, totals, strategy params, last decision, price samples, last 150 ledger entries |
+| `GET /api/ledger?from=N` | the full ledger (JSON) |
+| `GET /api/ledger.jsonl` | the raw ledger file |
+| `GET /api/health` | liveness + ledger head |
+
+Anyone can verify the chain:
+
+```bash
+node scripts/verify-ledger.js https://your-engine.example.com/api/ledger
 ```
 
-**Continuous deployment:** import the repo at
-[vercel.com/new](https://vercel.com/new), accept the detected settings
-(Framework Preset: *Other*, no build command, output directory: root).
+---
 
-## Layout
+## Deploy the site
 
-- `index.html` — single-page shell
-- `assets/css/main.css` — HUD terminal theme (series palette CVD-validated against the dark surface)
-- `assets/js/config.js` — brand, token, RPC topology, watchlist, entity registry, detector parameters
-- `assets/js/rpc.js` — rate-limited JSON-RPC client + websocket lane
-- `assets/js/decode.js` — transaction → normalized flow event
-- `assets/js/detect.js` — detectors D-01…D-04, risk model, simulation layer
-- `assets/js/charts.js` — netflow + throughput canvases, exposure bars
-- `assets/js/heatmap.js` — entity × hour activity matrix
-- `assets/js/scope.js` — signal-scope polar projection
-- `assets/js/topology.js` — animated routing-graph canvas
-- `assets/js/token.js` — $VEDANT DexScreener token module
-- `assets/js/fx.js` — background lattice, live systems strip, threat meter
-- `assets/js/trace.js` — temporal taint-trace engine + graph renderer
-- `assets/js/app.js` — orchestrator (boot, pollers, ws wiring, feed, alerts, scope, threat)
+Edit **`site/assets/js/config.js`**:
 
-## Disclaimer
+```js
+API_URL: 'https://your-engine.example.com',   // empty = clearly-labelled DEMO feed
+TOKEN: { ticker: 'GLASS', mint: '<your CA>' },
+LINKS: { x: '…', telegram: '…', github: '…' },
+```
 
-VEDANT is a demonstration/visualization project. Wallet labels come from
-public documentation and may go stale; `SRC=HEUR` rows are simulated; D-01
-attributions are heuristic inferences with disclosed evidence; nothing here
-is investigative-grade attribution or financial advice.
+Then deploy the repo to Vercel (`vercel.json` serves `site/`), or open
+`site/index.html` locally. Set `CORS_ORIGIN` in the engine's `.env` to the site's origin.
+
+With no `API_URL`, the site runs a simulated feed and shows **DEMO** in the nav plus a
+banner on every screen. It never shows a fake contract address. If an `API_URL` is
+set but the engine is down, the site shows **ENGINE OFFLINE** and never falls back
+to fake data.
+
+Price candles come from GeckoTerminal once the token has a pool. Before that, they
+come from the engine's own price samples. Engine trades appear on their candles
+as ▲ buys and ▼ sells.
+
+---
+
+*A memecoin. Not investment advice. Automated trading can lose money. Market-making
+and buyback rules differ by jurisdiction; check the ones that apply to you before going live.*

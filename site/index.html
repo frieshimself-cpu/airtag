@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GLASSHOUSE — a market maker with nothing to hide</title>
+  <meta name="description" content="Every creator reward is claimed, split across public wallets and spent on the chart. Every wallet named. Every trade signed, hashed and published." />
+  <meta name="theme-color" content="#050506" />
+  <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"></div></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <!-- ░░ BOOT ░░ -->
+  <div id="boot" aria-hidden="true">
+    <div class="boot-panel top"></div>
+    <div class="boot-panel bot"></div>
+    <pre class="boot-log" id="bootLog"></pre>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+
+  <!-- ░░ NAV ░░ -->
+  <header class="nav">
+    <a class="brand" href="#top" data-magnetic>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M2 30 30 2" stroke="currentColor" stroke-width="2.5"/><rect x="18" y="18" width="8" height="8" fill="currentColor"/></svg>
+      <span class="brand-word" data-scramble>GLASSHOUSE</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#machine" data-scramble>Machine</a>
+      <a href="#chart" data-scramble>Chart</a>
+      <a href="#wallets" data-scramble>Wallets</a>
+      <a href="#ledger" data-scramble>Ledger</a>
+      <a href="#rules" data-scramble>Rules</a>
+    </nav>
+    <div class="nav-right">
+      <span class="status" id="status"><i></i><b>CONNECTING</b></span>
+      <a class="btn btn-acid" id="buyBtn" href="#" target="_blank" rel="noopener" data-magnetic><span>BUY <em class="tk">$GLASS</em></span></a>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <span>◆ DEMO FEED — simulated data, not real trades. The engine isn't connected yet. ◆</span>
+  </div>
+
+  <main id="top">
+    <!-- ░░ HERO ░░ -->
+    <section class="hero">
+      <div class="hero-meta mono">
+        <span>[ TRANSPARENT MARKET MAKER ]</span>
+        <span>SOLANA · PUMP.FUN CREATOR REWARDS</span>
+        <span id="clock">--:--:-- UTC</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="line"><span>A market maker</span></span>
+        <span class="line"><span>with <em class="serif">nothing</em></span></span>
+        <span class="line"><span>to hide<b class="acid">.</b></span></span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-copy">
+          Every creator reward <em class="tk">$GLASS</em> earns is claimed, split across
+          <b id="heroWalletCount">8</b> public wallets, and spent on the chart.
+          Every wallet is named. Every trade is signed, hashed and published.
+          <span class="dim">You see exactly what we see.</span>
+        </p>
+        <div class="hero-side">
+          <button class="ca" id="caBtn" data-magnetic title="Copy contract address">
+            <span class="ca-label mono">CA</span>
+            <span class="ca-value mono" id="caValue">launching soon</span>
+            <span class="ca-copy mono">COPY</span>
+          </button>
+          <div class="brain-chip mono" id="brainChip"><i></i><span>ENGINE: booting…</span></div>
+        </div>
+      </div>
+      <div class="scroll-hint mono" aria-hidden="true"><span>SCROLL</span><i></i></div>
+    </section>
+
+    <!-- ░░ TICKER ░░ -->
+    <div class="ticker" aria-label="Latest engine trades">
+      <div class="ticker-track" id="ticker"></div>
+    </div>
+
+    <!-- ░░ STATS ░░ -->
+    <section class="stats reveal">
+      <div class="stat big">
+        <span class="stat-k mono">SOL SPENT ON THE CHART</span>
+        <span class="stat-v" data-count="spentSol" data-dp="3">0</span>
+        <span class="stat-sub mono" id="spentSub">from creator rewards only</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">REWARDS CLAIMED</span>
+        <span class="stat-v" data-count="claimedSol" data-dp="3">0</span>
+        <span class="stat-sub mono">SOL</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">TOKENS BOUGHT</span>
+        <span class="stat-v" data-count="boughtTokens" data-fmt="compact">0</span>
+        <span class="stat-sub mono tk">$GLASS</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">ENGINE TRADES</span>
+        <span class="stat-v" data-count="trades">0</span>
+        <span class="stat-sub mono" id="tradeSplit">0 buys · 0 sells</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">PUBLIC WALLETS</span>
+        <span class="stat-v" data-count="wallets">0</span>
+        <span class="stat-sub mono">all addresses below</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">SOL READY TO DEPLOY</span>
+        <span class="stat-v" data-count="ready" data-dp="3">0</span>
+        <span class="stat-sub mono">in executor wallets now</span>
+      </div>
+      <div class="stat">
+        <span class="stat-k mono">LEDGER ENTRIES</span>
+        <span class="stat-v" data-count="ledger">0</span>
+        <span class="stat-sub mono" id="headSub">head ————</span>
+      </div>
+    </section>
+
+    <!-- ░░ MACHINE ░░ -->
+    <section class="section" id="machine">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[01]</span>
+        <h2>The <em class="serif">machine</em></h2>
+        <p class="sec-desc mono">Fees in. Chart up. Nothing in between you can't see.</p>
+      </header>
+      <div class="machine reveal">
+        <canvas id="flow" aria-label="Flow of creator rewards from pump.fun through the vault to the executor wallets and onto the chart"></canvas>
+        <ol class="steps">
+          <li><span class="mono">01</span><h3>Trade</h3><p>Every trade of <em class="tk">$GLASS</em> pays a creator reward to the wallet that deployed it.</p></li>
+          <li><span class="mono">02</span><h3>Claim</h3><p>The engine claims those rewards on a timer into the <b>VAULT</b>. Only claimed rewards move. Never a dev bag.</p></li>
+          <li><span class="mono">03</span><h3>Split</h3><p>The vault splits the SOL evenly across the executor wallets. Each transfer gets a ledger entry.</p></li>
+          <li><span class="mono">04</span><h3>Execute</h3><p>Executors buy into the chart, sized by the strategy and capped by hard limits. Signed, hashed, published.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ░░ CHART ░░ -->
+    <section class="section" id="chart">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[02]</span>
+        <h2>Every <em class="serif">fill</em>, on the chart</h2>
+        <p class="sec-desc mono">Price candles with every engine trade pinned to the candle it landed in.</p>
+      </header>
+      <div class="chart-wrap reveal">
+        <div class="chart-bar">
+          <div class="chart-title">
+            <span class="mono dim" id="chartPair">$GLASS / SOL</span>
+            <span class="chart-price" id="chartPrice">—</span>
+            <span class="chart-chg mono" id="chartChg"></span>
+          </div>
+          <div class="legend mono">
+            <span><i class="lg-buy"></i>Engine buy</span>
+            <span><i class="lg-sell"></i>Engine sell</span>
+            <span class="dim" id="chartSrc">source —</span>
+          </div>
+          <div class="seg mono" id="tf">
+            <button data-tf="5" class="on">5M</button>
+            <button data-tf="15">15M</button>
+            <button data-tf="60">1H</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="chartCanvas"></canvas>
+          <div class="tip mono" id="tip" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ BRAIN ░░ -->
+    <section class="section" id="brain">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[03]</span>
+        <h2>What it's <em class="serif">thinking</em></h2>
+        <p class="sec-desc mono">The live decision, and every parameter behind it. Nothing hidden in a config file.</p>
+      </header>
+      <div class="brain reveal">
+        <div class="brain-main">
+          <span class="mono dim">STRATEGY</span>
+          <div class="brain-mode" id="brainMode">—</div>
+          <div class="brain-decision">
+            <span class="mono dim">LAST DECISION</span>
+            <div class="decision" id="decision"><b>—</b><span>—</span></div>
+          </div>
+          <div class="brain-budget">
+            <div><span class="mono dim">BUDGET READY</span><b id="budget">—</b></div>
+            <div><span class="mono dim">TODAY / CAP</span><b id="daily">—</b></div>
+          </div>
+          <div class="meter"><i id="dailyMeter"></i></div>
+        </div>
+        <dl class="params mono" id="params"></dl>
+      </div>
+    </section>
+
+    <!-- ░░ WALLETS ░░ -->
+    <section class="section" id="wallets">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[04]</span>
+        <h2>The <em class="serif">wallets</em></h2>
+        <p class="sec-desc mono">Every wallet the engine controls. Published before it trades. Track them yourself.</p>
+      </header>
+      <div class="wallet-actions reveal">
+        <button class="btn btn-ghost mono" id="copyAll" data-magnetic><span>COPY ALL ADDRESSES</span></button>
+        <button class="btn btn-ghost mono" id="dlManifest" data-magnetic><span>DOWNLOAD MANIFEST.JSON</span></button>
+      </div>
+      <div class="wallet-grid" id="walletGrid"></div>
+    </section>
+
+    <!-- ░░ LEDGER ░░ -->
+    <section class="section" id="ledger">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[05]</span>
+        <h2>The <em class="serif">ledger</em></h2>
+        <p class="sec-desc mono">Append-only and hash-chained. Edit one line of history and every hash after it breaks. Check it yourself, right here.</p>
+      </header>
+      <div class="term reveal">
+        <div class="term-bar mono">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>glasshouse://ledger — <b id="ledgerCount">0</b> entries</span>
+          <button class="btn btn-acid btn-sm" id="verifyBtn" data-magnetic><span>VERIFY CHAIN</span></button>
+        </div>
+        <div class="term-verdict mono" id="verdict"></div>
+        <div class="term-body mono" id="ledgerBody"></div>
+      </div>
+    </section>
+
+    <!-- ░░ RULES ░░ -->
+    <section class="section" id="rules">
+      <header class="sec-head reveal">
+        <span class="sec-idx mono">[06]</span>
+        <h2>The glass <em class="serif">rules</em></h2>
+        <p class="sec-desc mono">These are written into the engine, not just this page.</p>
+      </header>
+      <ol class="rules">
+        <li class="reveal"><span class="mono">01</span><h3>Fees only.</h3><p>The engine only spends claimed creator rewards. The vault keeps a running total of claimed vs. distributed SOL and never moves more.</p></li>
+        <li class="reveal"><span class="mono">02</span><h3>Published before it trades.</h3><p>Every wallet goes into a manifest entry on the ledger before its first trade. A new wallet means a new manifest entry.</p></li>
+        <li class="reveal"><span class="mono">03</span><h3>No trading against ourselves.</h3><p>A direction lock: after any buy, none of our wallets may sell for <b id="ruleCooldown">10 min</b>, and the reverse. Our wallets can't take both sides of a move to fake volume.</p></li>
+        <li class="reveal"><span class="mono">04</span><h3>Hard caps.</h3><p>A max per trade, a max per day, and a max slippage. The engine logs every decision a guard blocks.</p></li>
+        <li class="reveal"><span class="mono">05</span><h3>Tamper-evident.</h3><p>Every action gets a line on a SHA-256 chain, with its Solana signature. Verify it here, on Solscan, or with the open-source script.</p></li>
+        <li class="reveal"><span class="mono">06</span><h3>Open source.</h3><p>The engine that does all this is public. Read it, run it, fork it.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-giant" aria-hidden="true"><span class="tk-plain">$GLASS</span></div>
+    <div class="foot-row mono">
+      <span>GLASSHOUSE © <span id="year"></span></span>
+      <span class="foot-links" id="footLinks"></span>
+      <span class="dim">A memecoin. Not investment advice. Engine trades can lose money. Do your own research.</span>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/sha256.js"></script>
+  <script src="assets/js/verify.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/flow.js"></script>
+  <script src="assets/js/chart.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.env
+engine/keys/
+engine/data/
+*.pem
+.DS_Store
+.vercel
