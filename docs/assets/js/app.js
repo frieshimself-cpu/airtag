@@ -236,7 +236,10 @@
     const totTok = S.wallets.reduce((a, w) => a + (w.tok || 0), 0);
     if (known.length) {
       FX.count($('#kSol'), totSol, 2);
-      $('#kSolSub').textContent = `Across ${S.wallets.length} wallets, live`;
+      const pct = C.SEED_SOL ? Math.min(100, (totSol / C.SEED_SOL) * 100) : 0;
+      $('#kSolSub').textContent = C.SEED_SOL ? `${pct.toFixed(0)}% of ${FX.fmt(C.SEED_SOL, 0)} SOL starting capital` : `Across ${S.wallets.length} wallets, live`;
+      $('#kSolBar').style.width = pct + '%';
+      $('#vFunded').textContent = sol(totSol) + ' SOL';
     }
     const tokTxt = S.prelaunch ? '—' : S.prelaunch === false ? compact(totTok) : '—';
     $('#kTok').textContent = tokTxt;

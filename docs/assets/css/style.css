@@ -151,6 +151,8 @@ code, .mono { font-family: var(--f-mono); }
 .kpi-v { margin: 8px 0 3px; font-size: 30px; font-weight: 400; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
 .kpi-sub { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi-price { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: end; gap: 12px; }
+.fund { height: 2px; margin-top: 10px; background: var(--line-2); border-radius: 2px; overflow: hidden; }
+.fund i { display: block; height: 100%; width: 0; background: var(--live); transition: width 1.2s var(--ease); }
 #spark { display: block; width: 120px; height: 52px; }
 .kpi-v.bump { animation: bump .9s var(--ease); }
 @keyframes bump { 0% { color: var(--live); } }

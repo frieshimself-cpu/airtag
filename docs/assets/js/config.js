@@ -13,20 +13,19 @@ window.GH_CONFIG = {
 
   // The published market-making wallets, in order (W01 first).
   WALLETS: [
-    '6BBrshxQU9PoQjzwSTJci7MvkxbLDyZq7gDX1PBGfVMe',
-    '6g2587SqQ8WNp7jM95QCn6TV9GMizqat2fFg7c5CxhVC',
-    '6vweQoHyPHBo9REBP7Zfcz4VsFuTgYwYuH1xiWXZxP6v',
-    '2jHx4334CuKWNs6YNyzDSuM2FSHn1BuBq66NLDFvYbZo',
-    '6aXT3a1qTGD5SQgkPXSF59cpwN6pyrsyrEWnRzCdidrQ',
-    'C25RkM5jhCYEmbdDpxMpwzbAu62nsQLNdKGP5xqtEu9C',
-    '7fW8yX98VuZqFkH6YK5LgB3SPYBS84MdjhyUHLELRgGG',
-    '7rDsGTDE4D9GzwB9NqaZDPTQx5APM8bBjvpc4PN3XieD',
-    '8ZjyrkvWH35NXbm1Yj1Z4ziFJx14eCgSakPV3C2bFJRU',
-    '7YTWeiDxqq66iW8nY6roD98Fky2nnTWEKfDoosSuKbGy',
+    '2VcVuXHC2jAVmoV8coEVEkspz66LcTUnjgAJHdJxqReW',
+    '2af1wof63rVd77YUTX9RMDS6ktLFMLnbaQTUegstafDi',
+    '2bCVYSj411mfyC8YR3DCsTfFFbMoY75BMQ7tgJ7BSeFv',
+    '2coDhfjnk734RG8H5LJyeWxDwFVcKQAd8iTJSHi31hs8',
+    '3ngG72eVj6EHzAgKPpfhof1VLq5XfJz3EAHFA55MKp61',
+    '3uprgFYWXpsEoMrqHvwYe1Pymr4dmGBPr7e2B2Mtwiuv',
+    '3z9hKqFk6CPXVjaWiPJ7ahvQDXoAjjaxb9PR4sxY5Mha',
+    '419h24L8pyfEb8XMKuXjYRWdxpuPP6A2buraeN7Ab56q',
+    '41jW9JoKqxGeNSQjw7d4QqPkW1eEqUTkvmz6g6UMdYYr',
   ],
 
   // Starting capital put into the wallets, in SOL.
-  SEED_SOL: 300,
+  SEED_SOL: 500, // starting capital being added across the published wallets
 
   // Leave buy empty to link to the coin's pump.fun page automatically.
   LINKS: {

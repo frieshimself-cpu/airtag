@@ -111,7 +111,7 @@
           </div>
           <div class="kpi"><div class="label">Market cap</div><div class="kpi-v num" id="kCap" data-live>—</div><div class="kpi-sub" id="kCapSub">—</div></div>
           <div class="kpi"><div class="label">24h volume</div><div class="kpi-v num" id="kVol" data-live>—</div><div class="kpi-sub" id="kVolSub">—</div></div>
-          <div class="kpi"><div class="label">SOL in wallets</div><div class="kpi-v num" id="kSol" data-live>—</div><div class="kpi-sub" id="kSolSub">Read from Solana</div></div>
+          <div class="kpi"><div class="label">SOL in wallets</div><div class="kpi-v num" id="kSol" data-live>—</div><div class="kpi-sub" id="kSolSub">Read from Solana</div><div class="fund" aria-hidden="true"><i id="kSolBar"></i></div></div>
           <div class="kpi"><div class="label"><span class="tk">$MM</span> in wallets</div><div class="kpi-v num" id="kTok" data-live>—</div><div class="kpi-sub" id="kTokSub">—</div></div>
         </div>
       </div>
@@ -127,7 +127,7 @@
       <div class="panel reveal" data-spot>
         <canvas id="flow" aria-label="Creator rewards flow into the wallets, which trade into the market through Axiom"></canvas>
         <ol class="steps">
-          <li><span class="mono-label">01</span><h3>Fund</h3><p>Market-making capital goes into the published wallets, where anyone can see the balance.</p></li>
+          <li><span class="mono-label">01</span><h3>Fund</h3><p><span class="seed">500</span> SOL of starting capital goes into the published wallets, where anyone can see the balance.</p></li>
           <li><span class="mono-label">02</span><h3>Claim</h3><p>Each <span class="tk">$MM</span> trade pays a creator reward. Rewards are claimed and added to the capital.</p></li>
           <li><span class="mono-label">03</span><h3>Distribute</h3><p>Claimed rewards are split evenly across the ten published wallets.</p></li>
           <li><span class="mono-label">04</span><h3>Execute</h3><p>The bot buys and sells from the wallets through Axiom. Every trade shows up here and on Solscan.</p></li>
@@ -216,7 +216,7 @@
         <p>Each one is visible on-chain, so you never have to take our word for it.</p>
       </header>
       <div class="rules">
-        <article class="rule reveal"><span class="mono-label">i.</span><h3>Capital, then rewards</h3><p>Capital goes into the published wallets, and claimed creator rewards are added on top. Every top-up shows on-chain.</p></article>
+        <article class="rule reveal"><span class="mono-label">i.</span><h3><span class="seed">500</span> SOL, then rewards</h3><p><span class="seed">500</span> SOL of starting capital goes into the published wallets, and claimed creator rewards are added on top. Every top-up shows on-chain.</p></article>
         <article class="rule reveal" style="--d:.06s"><span class="mono-label">ii.</span><h3>Published wallets only</h3><p>The market maker trades only from the ten wallets on this page. Nothing sits in other wallets.</p></article>
         <article class="rule reveal" style="--d:.12s"><span class="mono-label">iii.</span><h3>No self-trading</h3><p>The wallets never trade against each other to fake volume. Every trade is against the open market.</p></article>
         <article class="rule reveal"><span class="mono-label">iv.</span><h3>Read live, not reported</h3><p>Balances, trades and price come from Solana, DexScreener and GeckoTerminal, fetched by your browser. We can't edit them.</p></article>
@@ -240,7 +240,7 @@
           </details>
           <details>
             <summary><span>Where does the money come from?</span><i></i></summary>
-            <p>Two places, both visible on-chain. The team's starting capital, sent to the published wallets, and creator rewards: pump.fun pays the creator a small fee on every trade, and those fees are claimed and split across the wallets.</p>
+            <p>Two places, both visible on-chain. The team's <span class="seed">500</span> SOL of starting capital, sent to the published wallets, and creator rewards: pump.fun pays the creator a small fee on every trade, and those fees are claimed and split across the wallets.</p>
           </details>
           <details>
             <summary><span>How does the bot trade?</span><i></i></summary>
@@ -281,6 +281,7 @@
         <div class="verify">
           <dl>
             <div><dt>Token</dt><dd><button id="footCa" title="Copy contract address"><code id="footCaValue">—</code></button></dd></div>
+            <div><dt>Capital</dt><dd><span class="seed">500</span> SOL start · <span id="vFunded">—</span> in wallets now</dd></div>
             <div><dt>Chain</dt><dd>Solana mainnet</dd></div>
             <div><dt>Wallets</dt><dd><a href="#wallets"><span id="vWallets">10</span> published</a></dd></div>
             <div><dt>Executes via</dt><dd><a href="https://axiom.trade" target="_blank" rel="noopener">Axiom</a></dd></div>
