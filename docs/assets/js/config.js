@@ -8,7 +8,7 @@ window.GH_CONFIG = {
   TOKEN: {
     ticker: 'MM',
     // Contract address (mint). Shown in the hero and footer.
-    mint: '',
+    mint: '51TmGXj7RNMBbndmtaNGBxyAWxjekSkCNMBqVVUQpump',
   },
 
   // The published market-making wallets, in order (W01 first).
