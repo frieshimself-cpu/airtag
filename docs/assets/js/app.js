@@ -114,7 +114,7 @@
     if (S.prelaunch) { S.market = null; return; }
     const j = await getJSON(`https://api.dexscreener.com/latest/dex/tokens/${MINT}`);
     const pairs = (j.pairs || []).filter((p) => p.chainId === 'solana' && p.baseToken?.address === MINT);
-    pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+    pairs.sort((a, b) => (b.volume?.h24 || 0) - (a.volume?.h24 || 0) || (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
     const p = pairs[0];
     if (!p) { S.market = null; return; }
     S.market = {
@@ -212,7 +212,8 @@
       $('#ecPrice').textContent = label; $('#chartPrice').textContent = label;
       chg.hidden = true; cchg.textContent = '';
       const sub = S.prelaunch ? 'Starts at launch' : 'Waiting for a trading pair';
-      $('#mCap').textContent = '—';
+      $('#mCap').textContent = '—'; $('#mVol').textContent = '—';
+      $('#kPrice').textContent = '—'; $('#kPriceSub').textContent = sub;
       $('#kCap').textContent = '—'; $('#kCapSub').textContent = sub;
       $('#kVol').textContent = '—'; $('#kVolSub').textContent = sub;
       $('#chartSrc').textContent = S.prelaunch ? 'Chart starts at launch' : 'Source: GeckoTerminal';
@@ -224,9 +225,10 @@
       const t = (m.chg >= 0 ? '+' : '') + Number(m.chg).toFixed(2) + '%', c = 'delta num ' + (m.chg >= 0 ? 'up' : 'down');
       chg.hidden = false; chg.textContent = t; chg.className = c; cchg.textContent = t; cchg.className = c;
     }
-    $('#mCap').textContent = usd(m.mcap);
-    $('#kCap').textContent = usd(m.mcap); $('#kCapSub').textContent = m.priceUsd ? '$' + GHfmtP(m.priceUsd) + ' per token' : 'USD';
-    $('#kVol').textContent = usd(m.vol); $('#kVolSub').textContent = 'Liquidity ' + usd(m.liq);
+    $('#mCap').textContent = usd(m.mcap); $('#mVol').textContent = usd(m.vol);
+    $('#kPrice').textContent = m.priceUsd ? '$' + GHfmtP(m.priceUsd) : '—'; $('#kPriceSub').textContent = GHfmtP(m.priceSol) + ' SOL';
+    $('#kCap').textContent = usd(m.mcap); $('#kCapSub').textContent = 'Fully diluted, USD';
+    $('#kVol').textContent = usd(m.vol); $('#kVolSub').textContent = m.liq != null ? 'Liquidity ' + usd(m.liq) : 'Last 24 hours';
     $('#chartSrc').textContent = 'Source: GeckoTerminal';
   }
 
@@ -236,6 +238,7 @@
     const totTok = S.wallets.reduce((a, w) => a + (w.tok || 0), 0);
     if (known.length) {
       $('#mSol').textContent = sol(totSol) + ' SOL';
+      const hs = $('#heroSol'); if (hs) hs.textContent = FX.fmt(totSol, 1);
       FX.count($('#kSol'), totSol, 2);
       $('#kSolSub').textContent = `Across ${S.wallets.length} wallets, live`;
     }
