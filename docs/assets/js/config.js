@@ -22,6 +22,7 @@ window.GH_CONFIG = {
     '3z9hKqFk6CPXVjaWiPJ7ahvQDXoAjjaxb9PR4sxY5Mha',
     '419h24L8pyfEb8XMKuXjYRWdxpuPP6A2buraeN7Ab56q',
     '41jW9JoKqxGeNSQjw7d4QqPkW1eEqUTkvmz6g6UMdYYr',
+    '4CShfoEc8kLJhYMauG56qFjQhyDLxJGu3kXaqqPzE2Er',
   ],
 
   // Starting capital put into the wallets, in SOL.
