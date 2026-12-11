@@ -50,7 +50,7 @@
       <p class="lead reveal">
         <span class="tk">$MM</span> launches with <b><span class="seed">300</span> SOL</b> spread across
         <b id="heroWalletCount">10</b> published wallets, topped up by every creator reward the coin earns.
-        Every trade is on-chain, and this page reads it straight from Solana.
+        A bot trades from them through <b>Axiom</b>, and this page reads every trade straight from Solana.
       </p>
       <div class="cta-row reveal">
         <a class="btn btn-primary btn-lg" id="buyBtn2" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
@@ -69,7 +69,7 @@
       <div class="dash reveal" aria-label="Live on-chain dashboard">
         <div class="dash-bar">
           <div class="dash-dots"><i></i><i></i><i></i></div>
-          <div class="dash-title">Market maker · live from Solana</div>
+          <div class="dash-title">Market-making bot · trades via Axiom · live from Solana</div>
           <div class="dash-state"><span class="ec-dot" id="ecDot"></span><span id="ecState">—</span></div>
         </div>
         <div class="dash-body">
@@ -121,7 +121,7 @@
           <li><span class="step-n">01</span><h3>Seed</h3><p><span class="seed">300</span> SOL of starting capital sits in the published wallets before trading begins.</p></li>
           <li><span class="step-n">02</span><h3>Claim</h3><p>Each <span class="tk">$MM</span> trade pays a creator reward. Rewards are claimed and added to the trading capital.</p></li>
           <li><span class="step-n">03</span><h3>Distribute</h3><p>Claimed rewards are split evenly across the ten published wallets.</p></li>
-          <li><span class="step-n">04</span><h3>Execute</h3><p>The wallets buy and sell into the market. Every trade appears on this page and on Solscan.</p></li>
+          <li><span class="step-n">04</span><h3>Execute</h3><p>The bot buys and sells from the wallets through Axiom. Every trade appears on this page and on Solscan.</p></li>
         </ol>
       </div>
     </section>
@@ -252,27 +252,31 @@
       </header>
       <div class="faq reveal">
         <details>
-          <summary>What is <span class="tk">$MM</span>?</summary>
+          <summary><span>What is <span class="tk">$MM</span>?</span></summary>
           <p><span class="tk">$MM</span> is a Solana memecoin with a public market maker attached. It launches with <span class="seed">300</span> SOL of trading capital across ten published wallets. Every creator reward the coin earns is added to those wallets, and the market maker trades from them in public.</p>
         </details>
         <details>
-          <summary>Where does the money come from?</summary>
+          <summary><span>Where does the money come from?</span></summary>
           <p>Two places, both visible on-chain. First, the <span class="seed">300</span> SOL starting capital, already in the wallets listed above. Second, creator rewards: pump.fun pays the token's creator a small fee on every trade, and those fees are claimed and split across the wallets.</p>
         </details>
         <details>
-          <summary>Who controls the wallets?</summary>
+          <summary><span>How does the bot trade?</span></summary>
+          <p>The market-making bot places its trades through <a href="https://axiom.trade" target="_blank" rel="noopener">Axiom</a>, a Solana trading platform, using only the ten wallets listed above. Axiom trades settle on Solana like any other, so every one of them shows up here, in the Transactions section and on Solscan.</p>
+        </details>
+        <details>
+          <summary><span>Who controls the wallets?</span></summary>
           <p>The team holds the keys. Every wallet is public, so any transfer in or out shows up on Solscan and on this page.</p>
         </details>
         <details>
-          <summary>Do the wallets wash trade?</summary>
+          <summary><span>Do the wallets wash trade?</span></summary>
           <p>No. Our wallets don't trade with each other to fake volume. Every trade they make is public, so you can check that yourself in the Transactions section or on Solscan.</p>
         </details>
         <details>
-          <summary>How do I verify all this?</summary>
+          <summary><span>How do I verify all this?</span></summary>
           <p>Paste any wallet address into Solscan. Or scroll to <b>Transactions</b>: every entry there is read from Solana by your browser and links to the transaction itself.</p>
         </details>
         <details>
-          <summary>Is this investment advice?</summary>
+          <summary><span>Is this investment advice?</span></summary>
           <p>No. <span class="tk">$MM</span> is a memecoin. The market maker can lose money, and nothing here is a promise about price. Only put in what you can afford to lose.</p>
         </details>
       </div>

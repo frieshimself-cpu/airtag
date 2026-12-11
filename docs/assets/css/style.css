@@ -352,3 +352,4 @@ code, .mono { font-family: var(--f-mono); }
 .dash-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn .tk { margin-left: -3px; }
 @media (max-width: 520px) { .dash-title { display: none; } .dash-state { margin-left: auto; } }
+.faq details p a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(61,220,151,.4); }
