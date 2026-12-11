@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>$MM: The Transparent Market Maker</title>
+  <meta name="description" content="$MM launches with 300 SOL of market-making capital across 10 published wallets, topped up by creator rewards. Every wallet, transfer and trade is public and verifiable." />
+  <meta name="theme-color" content="#08090b" />
+  <meta property="og:title" content="$MM: The Transparent Market Maker" />
+  <meta property="og:description" content="300 SOL of market-making capital across 10 public wallets. Every trade published and verifiable." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="$MM home">
+        <span class="logo" aria-hidden="true">MM</span>
+        <span class="brand-text"><b class="tk">$MM</b><small>Transparent Market Maker</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#market">Market</a>
+        <a href="#wallets">Wallets</a>
+        <a href="#txs">Transactions</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-right">
+        <span class="status" id="status"><i></i><b>Connecting</b></span>
+        <a class="btn btn-primary btn-sm" id="buyBtn" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ── Hero ───────────────────────────────────────────── -->
+    <section class="hero container">
+      <a class="announce reveal" href="#wallets">
+        <span class="announce-tag">On-chain</span>
+        <span><span class="seed">300</span> SOL of market-making capital, already in the wallets</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <h1 class="reveal">The transparent<br />market maker.</h1>
+      <p class="lead reveal">
+        <span class="tk">$MM</span> launches with <b><span class="seed">300</span> SOL</b> spread across
+        <b id="heroWalletCount">10</b> published wallets, topped up by every creator reward the coin earns.
+        Every trade is on-chain, and this page reads it straight from Solana.
+      </p>
+      <div class="cta-row reveal">
+        <a class="btn btn-primary btn-lg" id="buyBtn2" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
+        <a class="btn btn-secondary btn-lg" href="#wallets">View the wallets</a>
+      </div>
+      <button class="ca reveal" id="caBtn" title="Copy contract address">
+        <span class="ca-label">CA</span>
+        <code class="ca-value" id="caValue">—</code>
+        <span class="ca-state" id="caState" hidden>Pre-launch</span>
+        <span class="ca-copy" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </span>
+      </button>
+
+      <!-- dashboard -->
+      <div class="dash reveal" aria-label="Live on-chain dashboard">
+        <div class="dash-bar">
+          <div class="dash-dots"><i></i><i></i><i></i></div>
+          <div class="dash-title">Market maker · live from Solana</div>
+          <div class="dash-state"><span class="ec-dot" id="ecDot"></span><span id="ecState">—</span></div>
+        </div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div class="dash-price">
+              <div>
+                <div class="label"><span class="tk">$MM</span> price in SOL</div>
+                <div class="dash-price-v num" id="ecPrice">—</div>
+              </div>
+              <span class="delta num" id="ecChg">—</span>
+            </div>
+            <canvas id="spark" aria-hidden="true"></canvas>
+            <div class="dash-metrics">
+              <div><div class="label">Starting capital</div><div class="num"><span class="seed">300</span> SOL</div></div>
+              <div><div class="label">In wallets now</div><div class="num" id="mSol">—</div></div>
+              <div><div class="label">Held by wallets</div><div class="num"><span id="mTok">—</span> <span class="tk">$MM</span></div></div>
+              <div><div class="label">Market cap</div><div class="num" id="mCap">—</div></div>
+            </div>
+          </div>
+          <aside class="dash-side">
+<div class="label">Recent wallet activity</div>
+            <ul class="activity" id="activity"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── KPIs ───────────────────────────────────────────── -->
+    <section class="container">
+      <div class="kpis reveal">
+        <div class="kpi"><div class="label">Starting capital</div><div class="kpi-v num"><span class="seed">300</span> SOL</div><div class="kpi-sub">Across the published wallets</div></div>
+        <div class="kpi"><div class="label">SOL in wallets now</div><div class="kpi-v num accent" id="kSol">—</div><div class="kpi-sub" id="kSolSub">Read from Solana</div></div>
+        <div class="kpi"><div class="label"><span class="tk">$MM</span> held by wallets</div><div class="kpi-v num" id="kTok">—</div><div class="kpi-sub" id="kTokSub">—</div></div>
+        <div class="kpi"><div class="label">Market cap</div><div class="kpi-v num" id="kCap">—</div><div class="kpi-sub" id="kCapSub">—</div></div>
+        <div class="kpi"><div class="label">24h volume</div><div class="kpi-v num" id="kVol">—</div><div class="kpi-sub" id="kVolSub">—</div></div>
+      </div>
+    </section>
+
+    <!-- ── How it works ───────────────────────────────────── -->
+    <section class="section container" id="how">
+      <header class="sec-head center reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Capital in, trades out, all of it public</h2>
+        <p>Every arrow is an on-chain transaction you can look up. When a wallet trades, its path lights up.</p>
+      </header>
+      <div class="panel reveal">
+        <canvas id="flow" aria-label="Creator rewards flow into the vault, are split across ten executor wallets, and are traded into the market"></canvas>
+        <ol class="steps">
+          <li><span class="step-n">01</span><h3>Seed</h3><p><span class="seed">300</span> SOL of starting capital sits in the published wallets before trading begins.</p></li>
+          <li><span class="step-n">02</span><h3>Claim</h3><p>Each <span class="tk">$MM</span> trade pays a creator reward. Rewards are claimed and added to the trading capital.</p></li>
+          <li><span class="step-n">03</span><h3>Distribute</h3><p>Claimed rewards are split evenly across the ten published wallets.</p></li>
+          <li><span class="step-n">04</span><h3>Execute</h3><p>The wallets buy and sell into the market. Every trade appears on this page and on Solscan.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── Market ─────────────────────────────────────────── -->
+    <section class="section container" id="market">
+      <header class="sec-head reveal">
+        <span class="eyebrow">Market</span>
+        <h2>Every wallet trade, on the chart</h2>
+        <p>Trades from the ten wallets are pinned to the candle where they landed. Hover a candle for detail.</p>
+      </header>
+      <div class="panel reveal" id="chart">
+        <div class="panel-bar">
+          <div class="chart-title">
+            <span class="label" id="chartPair">$MM / SOL</span>
+            <span class="chart-price num" id="chartPrice">—</span>
+            <span class="delta num" id="chartChg"></span>
+          </div>
+          <div class="legend">
+            <span><i class="lg-buy"></i>MM buy</span>
+            <span><i class="lg-sell"></i>MM sell</span>
+            <span class="muted" id="chartSrc">Source —</span>
+          </div>
+          <div class="seg" id="tf" role="group" aria-label="Timeframe">
+            <button data-tf="5" class="on">5m</button>
+            <button data-tf="15">15m</button>
+            <button data-tf="60">1h</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="chartCanvas"></canvas>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Wallets ────────────────────────────────────────── -->
+    <section class="section container" id="wallets">
+      <header class="sec-head reveal">
+        <span class="eyebrow">Wallets</span>
+        <h2>Ten wallets. All public.</h2>
+        <p>These are the only wallets the market maker trades from. Balances and activity are read live from Solana in your browser.</p>
+      </header>
+      <div class="panel reveal">
+        <div class="panel-bar">
+          <div class="label" id="walletCount">— wallets</div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" id="copyAll">Copy all addresses</button>
+            <button class="btn btn-secondary btn-sm" id="dlManifest">Download JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="wtable">
+            <thead><tr><th>Wallet</th><th>Address</th><th class="r">SOL</th><th class="r tk">$MM</th><th class="r">Share</th><th>Last activity</th><th></th></tr></thead>
+            <tbody id="walletGrid"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Transactions ───────────────────────────────────── -->
+    <section class="section container" id="txs">
+      <header class="sec-head reveal">
+        <span class="eyebrow">Transactions</span>
+        <h2>Every move, straight from the chain</h2>
+        <p>The latest transactions from all ten wallets, decoded in your browser from Solana. Click any one to open it on Solscan.</p>
+      </header>
+      <div class="panel reveal">
+        <div class="panel-bar">
+          <div class="label" id="txCount">Reading the chain…</div>
+          <button class="btn btn-secondary btn-sm" id="txRefresh">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div class="ledger-head tx-grid"><span>Time</span><span>Wallet</span><span>Type</span><span>Detail</span><span class="r">SOL</span><span class="r">Transaction</span></div>
+        <div class="ledger-body tx-body" id="txBody"></div>
+      </div>
+    </section>
+
+    <!-- ── Controls ───────────────────────────────────────── -->
+    <section class="section container" id="rules">
+      <header class="sec-head center reveal">
+        <span class="eyebrow">Our rules</span>
+        <h2>Commitments you can check</h2>
+        <p>Each one is visible on-chain, so you never have to take our word for it.</p>
+      </header>
+      <div class="rules">
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5s2.2 2.9 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg>
+          <h3>Seed, then rewards</h3>
+          <p>The wallets start with a published <span class="seed">300</span> SOL. After that, only claimed creator rewards are added, and every top-up shows up on-chain.</p>
+        </article>
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <h3>Published wallets only</h3>
+          <p>The market maker trades only from the ten wallets on this page. Nothing is hidden in other wallets.</p>
+        </article>
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>
+          <h3>No self-trading</h3>
+          <p>Our wallets never trade against each other to fake volume. Every trade is against the open market, and you can check each one.</p>
+        </article>
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>Read live, not reported</h3>
+          <p>Balances, trades and price on this page come from Solana, DexScreener and GeckoTerminal, fetched by your browser. We can't edit them.</p>
+        </article>
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <h3>Every trade linked</h3>
+          <p>Each transaction on this page links to Solscan, with the signature, the wallet and the exact amounts.</p>
+        </article>
+        <article class="rule reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+          <h3>Open source</h3>
+          <p>This site and the market-making engine are public on GitHub. Read the code, or run your own copy.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── FAQ ────────────────────────────────────────────── -->
+    <section class="section container narrow" id="faq">
+      <header class="sec-head center reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Common questions</h2>
+      </header>
+      <div class="faq reveal">
+        <details>
+          <summary>What is <span class="tk">$MM</span>?</summary>
+          <p><span class="tk">$MM</span> is a Solana memecoin with a public market maker attached. It launches with <span class="seed">300</span> SOL of trading capital across ten published wallets. Every creator reward the coin earns is added to those wallets, and the market maker trades from them in public.</p>
+        </details>
+        <details>
+          <summary>Where does the money come from?</summary>
+          <p>Two places, both visible on-chain. First, the <span class="seed">300</span> SOL starting capital, already in the wallets listed above. Second, creator rewards: pump.fun pays the token's creator a small fee on every trade, and those fees are claimed and split across the wallets.</p>
+        </details>
+        <details>
+          <summary>Who controls the wallets?</summary>
+          <p>The team holds the keys. Every wallet is public, so any transfer in or out shows up on Solscan and on this page.</p>
+        </details>
+        <details>
+          <summary>Do the wallets wash trade?</summary>
+          <p>No. Our wallets don't trade with each other to fake volume. Every trade they make is public, so you can check that yourself in the Transactions section or on Solscan.</p>
+        </details>
+        <details>
+          <summary>How do I verify all this?</summary>
+          <p>Paste any wallet address into Solscan. Or scroll to <b>Transactions</b>: every entry there is read from Solana by your browser and links to the transaction itself.</p>
+        </details>
+        <details>
+          <summary>Is this investment advice?</summary>
+          <p>No. <span class="tk">$MM</span> is a memecoin. The market maker can lose money, and nothing here is a promise about price. Only put in what you can afford to lose.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ── CTA ────────────────────────────────────────────── -->
+    <section class="container">
+      <div class="cta-band reveal">
+        <h2>Don't trust it. Verify it.</h2>
+        <p>Every number on this page is read from Solana, not typed in by us.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" id="buyBtn3" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
+          <a class="btn btn-secondary btn-lg" href="#txs">See the transactions</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="logo" aria-hidden="true">MM</span>
+          <span class="brand-text"><b class="tk">$MM</b><small>Transparent Market Maker</small></span>
+        </a>
+        <p><span class="seed">300</span> SOL of public market-making capital, topped up by creator rewards. Every wallet and trade on the record.</p>
+        <button class="foot-ca" id="footCa" title="Copy contract address"><span>CA</span><code id="footCaValue">—</code></button>
+      </div>
+      <div class="foot-col">
+        <h4>Explore</h4>
+        <a href="#how">How it works</a><a href="#market">Market</a><a href="#wallets">Wallets</a><a href="#txs">Transactions</a><a href="#faq">FAQ</a>
+      </div>
+      <div class="foot-col" id="footLinks">
+        <h4>Links</h4>
+      </div>
+    </div>
+    <div class="container foot-legal">
+      <span>© <span id="year"></span> <span class="tk">$MM</span></span>
+      <span>A memecoin. Not investment advice. Automated trading can lose money.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/solana.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/flow.js"></script>
+  <script src="assets/js/chart.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

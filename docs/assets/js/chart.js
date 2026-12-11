@@ -1,6 +1,6 @@
 /* Candlestick chart with every engine trade pinned to its candle.
    Candles are deliberately monochrome so the only colour on the plot is the
-   engine: ▲ acid = buy (below the candle), ▼ pink = sell (above). Shape and
+   market maker: ▲ green = buy (below the candle), ▼ pink = sell (above). Shape and
    position carry the meaning too, so it never relies on colour alone. */
 (function () {
   const ACID = '#1fb866', SELL = '#e0559b', INK = '#e8eaed', INK2 = '#9aa1ab', DIM = '#7d848e', BG = '#111316', LAST = '#3ddc97';
@@ -32,8 +32,9 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.draw();
     }
-    set({ candles, events, unit, tf }) {
+    set({ candles, events, unit, tf, empty }) {
       this.candles = candles; this.events = events; this.unit = unit; this.tf = tf;
+      if (empty) this.empty = empty;
       this.draw();
     }
 
@@ -47,8 +48,8 @@
       const n = Math.min(this.candles.length, Math.floor(plotW / slot));
       const cs = this.candles.slice(-n);
       if (!cs.length) {
-        c.fillStyle = DIM; c.font = '500 12px "JetBrains Mono", monospace'; c.textAlign = 'center';
-        c.fillText('waiting for price data…', W / 2, H / 2);
+        c.fillStyle = DIM; c.font = '500 14px Inter, system-ui, sans-serif'; c.textAlign = 'center';
+        c.fillText(this.empty || 'Waiting for price data…', W / 2, H / 2);
         return;
       }
       const ms = this.tf * 60_000;
@@ -63,7 +64,7 @@
       let lo = Infinity, hi = -Infinity;
       for (const k of cs) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); }
       const span = hi - lo || hi * 0.1 || 1;
-      lo -= span * 0.12; hi += span * 0.1;
+      lo = Math.max(0, lo - span * 0.12); hi += span * 0.1;
       const y = (p) => padT + (1 - (p - lo) / (hi - lo)) * plotH;
       const x = (i) => padL + plotW - (cs.length - i - 0.5) * slot;
 
