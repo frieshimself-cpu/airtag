@@ -114,8 +114,12 @@
     if (S.prelaunch) { S.market = null; return; }
     const j = await getJSON(`https://api.dexscreener.com/latest/dex/tokens/${MINT}`);
     const pairs = (j.pairs || []).filter((p) => p.chainId === 'solana' && p.baseToken?.address === MINT);
-    pairs.sort((a, b) => (b.volume?.h24 || 0) - (a.volume?.h24 || 0) || (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
-    const p = pairs[0];
+    // After graduation the pump.fun bonding-curve pair goes stale; prefer the live pool.
+    const live = pairs.filter((p) => p.dexId !== 'pumpfun');
+    const pool = live.length ? live : pairs;
+    const tx6 = (p) => (p.txns?.h6?.buys || 0) + (p.txns?.h6?.sells || 0);
+    pool.sort((a, b) => tx6(b) - tx6(a) || (b.volume?.h24 || 0) - (a.volume?.h24 || 0) || (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+    const p = pool[0];
     if (!p) { S.market = null; return; }
     S.market = {
       priceSol: Number(p.priceNative), priceUsd: Number(p.priceUsd),
@@ -183,36 +187,28 @@
   const sortedTx = () => [...S.txs.values()].sort((a, b) => b.ts - a.ts);
 
   /* ── rendering ───────────────────────────────────────────── */
-  function describe(e) {
-    const w = `<b>${e.label}</b>`;
-    if (e.type === 'buy') return `${w} bought ${compact(e.tok)} ${TK} for ${sol(e.sol, 3)} SOL`;
-    if (e.type === 'sell') return `${w} sold ${compact(e.tok)} ${TK} for ${sol(e.sol, 3)} SOL`;
-    if (e.type === 'in') return `${w} received ${sol(e.sol)} SOL${e.internal ? ' from an MM wallet' : ''}`;
-    return `${w} sent ${sol(e.sol)} SOL${e.internal ? ' to an MM wallet' : ''}`;
-  }
-  const PILL = { buy: ['buy', 'Buy'], sell: ['sell', 'Sell'], in: ['claim', 'In'], out: ['', 'Out'] };
+  const PILL = { buy: ['buy', 'Buy'], sell: ['sell', 'Sell'], in: ['in', 'In'], out: ['out', 'Out'] };
 
   function renderStatus() {
-    const st = $('#status'), dot = $('#ecDot');
-    let cls, text, state;
-    if (S.rpcOk === false) { cls = 'offline'; text = 'Offline'; state = "Can't reach Solana right now"; }
-    else if (S.prelaunch === null) { cls = ''; text = 'Connecting'; state = 'Reading Solana…'; }
-    else if (S.prelaunch) { cls = 'demo'; text = 'Pre-launch'; state = 'Pre-launch · wallets funded'; }
-    else { cls = 'live'; text = 'Live on-chain'; state = 'Live · read from Solana'; }
-    st.className = 'status ' + cls; st.querySelector('b').textContent = text;
-    dot.className = 'ec-dot ' + cls; $('#ecState').textContent = state;
+    let cls, text;
+    if (S.rpcOk === false) { cls = 'offline'; text = 'Offline'; }
+    else if (S.prelaunch === null) { cls = ''; text = 'Connecting'; }
+    else if (S.prelaunch) { cls = 'demo'; text = 'Pre-launch'; }
+    else { cls = 'live'; text = 'Live on-chain'; }
+    const st = $('#status');
+    st.querySelector('.dot').className = 'dot ' + cls; st.querySelector('b').textContent = text;
+    $('#stripDot').className = 'dot ' + cls;
     $('#caState').hidden = S.prelaunch !== true;
   }
 
   function renderMarket() {
     const m = S.market;
-    const chg = $('#ecChg'), cchg = $('#chartChg');
+    const cchg = $('#chartChg'), hchg = $('#hcChg');
     if (S.prelaunch || !m) {
       const label = S.prelaunch ? 'Not trading yet' : '—';
-      $('#ecPrice').textContent = label; $('#chartPrice').textContent = label;
-      chg.hidden = true; cchg.textContent = '';
+      $('#chartPrice').textContent = label;
+      cchg.textContent = ''; hchg.textContent = '—'; $('#hcPrice').textContent = '—'; $('#hcCap').textContent = '—';
       const sub = S.prelaunch ? 'Starts at launch' : 'Waiting for a trading pair';
-      $('#mCap').textContent = '—'; $('#mVol').textContent = '—';
       $('#kPrice').textContent = '—'; $('#kPriceSub').textContent = sub;
       $('#kCap').textContent = '—'; $('#kCapSub').textContent = sub;
       $('#kVol').textContent = '—'; $('#kVolSub').textContent = sub;
@@ -220,12 +216,14 @@
       return;
     }
     const p = GHfmtP(m.priceSol) + ' SOL';
-    $('#ecPrice').textContent = p; $('#chartPrice').textContent = p;
+    $('#chartPrice').textContent = p;
     if (m.chg != null) {
-      const t = (m.chg >= 0 ? '+' : '') + Number(m.chg).toFixed(2) + '%', c = 'delta num ' + (m.chg >= 0 ? 'up' : 'down');
-      chg.hidden = false; chg.textContent = t; chg.className = c; cchg.textContent = t; cchg.className = c;
-    }
-    $('#mCap').textContent = usd(m.mcap); $('#mVol').textContent = usd(m.vol);
+      const t = (m.chg >= 0 ? '+' : '') + Number(m.chg).toFixed(2) + '%', c = m.chg >= 0 ? 'up' : 'down';
+      cchg.textContent = t; cchg.className = 'delta num ' + c;
+      hchg.textContent = t; hchg.className = 'v num ' + c;
+    } else hchg.textContent = '—';
+    $('#hcPrice').textContent = m.priceUsd ? '$' + GHfmtP(m.priceUsd) : '—';
+    $('#hcCap').textContent = usd(m.mcap);
     $('#kPrice').textContent = m.priceUsd ? '$' + GHfmtP(m.priceUsd) : '—'; $('#kPriceSub').textContent = GHfmtP(m.priceSol) + ' SOL';
     $('#kCap').textContent = usd(m.mcap); $('#kCapSub').textContent = 'Fully diluted, USD';
     $('#kVol').textContent = usd(m.vol); $('#kVolSub').textContent = m.liq != null ? 'Liquidity ' + usd(m.liq) : 'Last 24 hours';
@@ -237,13 +235,10 @@
     const totSol = known.reduce((a, w) => a + w.sol, 0);
     const totTok = S.wallets.reduce((a, w) => a + (w.tok || 0), 0);
     if (known.length) {
-      $('#mSol').textContent = sol(totSol) + ' SOL';
-      const hs = $('#heroSol'); if (hs) hs.textContent = FX.fmt(totSol, 1);
       FX.count($('#kSol'), totSol, 2);
       $('#kSolSub').textContent = `Across ${S.wallets.length} wallets, live`;
     }
     const tokTxt = S.prelaunch ? '—' : S.prelaunch === false ? compact(totTok) : '—';
-    $('#mTok').textContent = tokTxt;
     $('#kTok').textContent = tokTxt;
     $('#kTokSub').textContent = S.prelaunch ? 'Starts at launch' : S.supply ? ((totTok / S.supply) * 100).toFixed(2) + '% of supply' : 'Tokens';
 
@@ -265,16 +260,6 @@
   function renderActivity(fresh = []) {
     const isNew = new Set(fresh.map((e) => e.key));
     const all = sortedTx();
-    const ul = $('#activity');
-    if (!all.length) {
-      ul.innerHTML = `<li class="empty">${S.rpcOk === false ? "Couldn't load wallet activity." : S.prelaunch === null ? 'Reading wallet activity…' : 'No wallet activity yet.'}</li>`;
-    } else {
-      ul.innerHTML = all.slice(0, 6).map((e) => {
-        const [cls, lab] = PILL[e.type];
-        return `<li class="${isNew.has(e.key) ? 'new' : ''}"><b class="pill ${cls}">${lab}</b><a class="what" href="${EXP}/tx/${e.sig}" target="_blank" rel="noopener">${describe(e)}</a><span class="when">${rel(e.ts)}</span></li>`;
-      }).join('');
-    }
-
     const trades = all.filter((e) => e.type === 'buy' || e.type === 'sell');
     $('#txCount').textContent = `${all.length} transactions · ${trades.length} trades`;
     const body = $('#txBody');
@@ -286,7 +271,7 @@
       const [cls, lab] = PILL[e.type];
       const d = new Date(e.ts);
       const what = e.type === 'buy' || e.type === 'sell' ? `${compact(e.tok)} ${TK}` : e.internal ? 'Between MM wallets' : e.type === 'in' ? 'SOL received' : 'SOL sent';
-      return `<div class="lrow ${isNew.has(e.key) ? 'new' : ''}">
+      return `<div class="tx-row ${isNew.has(e.key) ? 'new' : ''}">
         <span class="time">${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         <span class="who">${e.label}</span>
         <span class="ty ${cls || 'out'}">${lab}</span>
@@ -301,29 +286,52 @@
     const events = sortedTx().filter((e) => e.type === 'buy' || e.type === 'sell').map((e) => ({ type: e.type, ts: e.ts, label: e.label, sol: e.sol }));
     chart.set({ candles: S.candles, events, unit: 'SOL', tf: S.tf, empty: S.prelaunch ? `Chart starts when ${TK} launches` : 'Waiting for price data…' });
     drawSpark();
+    flow.setSpark(S.candles.map((k) => k.c));
   }
 
   function drawSpark() {
-    const cv = $('#spark'), c = cv.getContext('2d');
+    const cv = $('#spark'); if (!cv) return;
+    const c = cv.getContext('2d');
     const dpr = Math.min(devicePixelRatio || 1, 2), b = cv.getBoundingClientRect();
     if (!b.width) return;
     cv.width = b.width * dpr; cv.height = b.height * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = b.width, H = b.height;
     c.clearRect(0, 0, W, H);
-    const pts = S.candles.slice(-96).map((k) => k.c);
+    const pts = S.candles.slice(-60).map((k) => k.c);
     if (pts.length < 2) {
-      c.strokeStyle = 'rgba(232,234,237,0.1)'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(0, H * 0.62); c.lineTo(W, H * 0.62); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#7d848e'; c.font = '500 13px Inter, system-ui, sans-serif'; c.textAlign = 'center';
-      c.fillText(S.prelaunch ? `Price chart starts when ${TK} launches` : 'Waiting for price data…', W / 2, H * 0.62 - 16);
+      c.strokeStyle = 'rgba(241,241,243,0.14)'; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
       return;
     }
+    const up = pts[pts.length - 1] >= pts[0], col = up ? '61,220,151' : '224,85,155';
     const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || hi * 0.05 || 1;
-    const x = (i) => (i / (pts.length - 1)) * W, y = (v) => 8 + (1 - (v - lo) / span) * (H - 16);
+    const x = (i) => 2 + (i / (pts.length - 1)) * (W - 6), y = (v) => 5 + (1 - (v - lo) / span) * (H - 10);
     const line = () => { c.beginPath(); pts.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v)))); };
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(61,220,151,0.22)'); g.addColorStop(1, 'rgba(61,220,151,0)');
-    line(); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fillStyle = g; c.fill();
-    line(); c.strokeStyle = '#3ddc97'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = '#3ddc97'; c.beginPath(); c.arc(x(pts.length - 1), y(pts[pts.length - 1]), 3.5, 0, 7); c.fill();
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(${col},0.18)`); g.addColorStop(1, `rgba(${col},0)`);
+    line(); c.lineTo(x(pts.length - 1), H); c.lineTo(x(0), H); c.closePath(); c.fillStyle = g; c.fill();
+    line(); c.strokeStyle = `rgb(${col})`; c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke();
+    c.fillStyle = `rgb(${col})`; c.beginPath(); c.arc(x(pts.length - 1), y(pts[pts.length - 1]), 2.5, 0, 7); c.fill();
+  }
+
+  /* ── interface: menu, card tilt, spotlight ───────────────── */
+  function ui() {
+    const nav = $('#nav'), mb = $('#menuBtn');
+    const setOpen = (o) => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); };
+    mb.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    $$('#mnav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine) return;
+    const wrap = $('.card3d'), card = $('#heroCard');
+    wrap.addEventListener('pointermove', (e) => {
+      const r = wrap.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.transform = `rotateY(${(px - 0.5) * 7}deg) rotateX(${(0.5 - py) * 7}deg)`;
+      card.style.setProperty('--gx', px * 100 + '%'); card.style.setProperty('--gy', py * 100 + '%');
+    });
+    wrap.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    $$('[data-spot]').forEach((el) => el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px');
+    }));
   }
 
   /* ── static wiring ───────────────────────────────────────── */
@@ -331,6 +339,7 @@
     $$('.tk').forEach((el) => { el.textContent = TK; });
     $$('.seed').forEach((el) => { el.textContent = FX.fmt(C.SEED_SOL, 0); });
     $('#heroWalletCount').textContent = S.wallets.length;
+    $('#vWallets').textContent = S.wallets.length;
     $('#year').textContent = new Date().getFullYear();
 
     const buy = C.LINKS.buy || (MINT ? `https://pump.fun/coin/${MINT}` : '');
@@ -385,6 +394,7 @@
     renderMarket();
     renderActivity(act.status === 'fulfilled' ? act.value : []);
     renderChart();
+    document.body.classList.add('ready');
     busy = false;
     if (manual) { btn.disabled = false; FX.toast('Updated from Solana'); }
   }
@@ -395,6 +405,7 @@
 
   FX.init();
   wire();
+  ui();
   renderStatus();
   renderBalances();
   renderActivity();

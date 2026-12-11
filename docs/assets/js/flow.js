@@ -2,7 +2,8 @@
    Ambient particles idle along every path; real ledger events fire bright bursts
    down the exact path they took (claim, fund to Wxx, buy from Wxx). */
 (function () {
-  const ACID = '#3ddc97', ICE = '#8fd3ff', VIOLET = '#b8a6ff', SELL = '#e0559b', INK = '#e8eaed', DIM = '#7d848e';
+  const ACID = '#3ddc97', ICE = '#a1a1aa', VIOLET = '#d4d4d8', SELL = '#e0559b', INK = '#f1f1f3', DIM = '#71717a';
+  const SANS = '"Source Sans 3", system-ui, sans-serif', MONO = '"Geist Mono", ui-monospace, monospace';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   class Flow {
@@ -12,7 +13,7 @@
       this.labels = ['W01', 'W02', 'W03', 'W04', 'W05', 'W06', 'W07', 'W08'];
       this.parts = [];
       this.hits = {};
-      this.spark = Array.from({ length: 40 }, (_, i) => 0.3 + i * 0.012 + Math.sin(i * 0.9) * 0.06);
+      this.spark = [];
       this.visible = true;
       new ResizeObserver(() => this.resize()).observe(canvas);
       new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; }).observe(canvas);
@@ -20,6 +21,8 @@
       this.loop = this.loop.bind(this);
       requestAnimationFrame(this.loop);
     }
+
+    setSpark(values) { this.spark = values.slice(-60); }
 
     setWallets(labels) {
       if (labels.length && labels.join() !== this.labels.join()) { this.labels = labels; this.layout(); }
@@ -68,7 +71,6 @@
       for (let i = 0; i < count; i++) this.parts.push({ path, t: -i * 0.018, v: 0.011 + Math.random() * 0.004, color, size: 2.2 + Math.random() * 1.8, bright: true });
       if (w && kind !== 'claim') this.hits[w.label] = { t: 1, color };
       if (kind === 'claim') this.hits.VAULT = { t: 1, color: ICE };
-      if (kind === 'buy') { this.spark.push(this.spark[this.spark.length - 1] + 0.03 + Math.random() * 0.03); this.spark.shift(); }
     }
 
     ambient() {
@@ -83,17 +85,17 @@
       const c = this.ctx;
       const glow = hit ? hit.t : 0;
       c.save();
-      c.fillStyle = '#16191d';
-      c.strokeStyle = glow ? hit.color : '#2d323a';
+      c.fillStyle = '#111114';
+      c.strokeStyle = glow ? hit.color : '#2e2e36';
       c.lineWidth = 1;
-      if (glow) { c.shadowColor = hit.color; c.shadowBlur = 16 * glow; }
-      c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 8); c.fill(); c.stroke();
+      if (glow) { c.shadowColor = hit.color; c.shadowBlur = 14 * glow; }
+      c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 4); c.fill(); c.stroke();
       c.shadowBlur = 0;
       c.fillStyle = color;
-      c.font = `600 ${h > 50 ? 14 : 12}px Inter, sans-serif`;
+      c.font = h > 40 ? `600 15px ${SANS}` : `500 11px ${MONO}`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(label, x, sub ? y - 7 : y + 1);
-      if (sub) { c.fillStyle = DIM; c.font = '400 11px Inter, sans-serif'; c.fillText(sub, x, y + 12); }
+      c.fillText(label, x, sub ? y - 8 : y + 1);
+      if (sub) { c.fillStyle = DIM; c.font = `400 9.5px ${MONO}`; c.fillText(sub.toUpperCase(), x, y + 11); }
       c.restore();
     }
 
@@ -106,7 +108,7 @@
       // wires
       c.lineWidth = 1;
       const wires = [this.path(this.src, this.vault), ...this.ws.map((w) => this.path(this.vault, w)), ...this.ws.map((w) => this.path(w, this.chart))];
-      c.strokeStyle = 'rgba(232,234,237,0.09)';
+      c.strokeStyle = 'rgba(241,241,243,0.07)';
       for (const p of wires) { c.beginPath(); c.moveTo(p[0].x, p[0].y); c.bezierCurveTo(p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y); c.stroke(); }
 
       // particles
@@ -131,8 +133,8 @@
 
       // nodes
       const big = this.vertical ? [128, 46] : [150, 60];
-      this.node(this.src.x, this.src.y, big[0], big[1], 'Creator rewards', 'from every trade', ICE, null);
-      this.node(this.vault.x, this.vault.y, big[0], big[1], 'Vault', 'claims and splits', ACID, this.hits.VAULT);
+      this.node(this.src.x, this.src.y, big[0], big[1], 'Creator rewards', 'from every trade', INK, null);
+      this.node(this.vault.x, this.vault.y, big[0], big[1], 'Vault', 'claims and splits', INK, this.hits.VAULT);
       const ww = this.vertical ? Math.min(44, (W - 20) / this.ws.length - 4) : 64;
       for (const w of this.ws) this.node(w.x, w.y, ww, this.vertical ? 28 : 26, w.label, null, INK, this.hits[w.label]);
 
@@ -140,13 +142,18 @@
       const cw = big[0], ch = this.vertical ? 56 : 92;
       this.node(this.chart.x, this.chart.y, cw, ch, '', null, INK, null);
       c.save();
-      c.fillStyle = INK; c.font = '600 12px Inter, sans-serif'; c.textAlign = 'left';
-      c.fillText('Market', this.chart.x - cw / 2 + 12, this.chart.y - ch / 2 + 18);
-      const sx = this.chart.x - cw / 2 + 12, sw = cw - 24, sy = this.chart.y + ch / 2 - 10, sh = ch - 34;
-      const mn = Math.min(...this.spark), mxv = Math.max(...this.spark);
-      c.beginPath();
-      this.spark.forEach((v, i) => { const x = sx + (i / (this.spark.length - 1)) * sw, y = sy - ((v - mn) / (mxv - mn || 1)) * sh; i ? c.lineTo(x, y) : c.moveTo(x, y); });
-      c.strokeStyle = ACID; c.lineWidth = 2; c.stroke();
+      c.fillStyle = INK; c.font = `600 15px ${SANS}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillText('Market', this.chart.x - cw / 2 + 12, this.chart.y - ch / 2 + 22);
+      const sx = this.chart.x - cw / 2 + 12, sw = cw - 24, sy = this.chart.y + ch / 2 - 12, sh = ch - 42;
+      if (this.spark.length > 1) {
+        // the real price line, from the same candles as the market chart
+        const mn = Math.min(...this.spark), mxv = Math.max(...this.spark);
+        c.beginPath();
+        this.spark.forEach((v, i) => { const x = sx + (i / (this.spark.length - 1)) * sw, y = sy - ((v - mn) / (mxv - mn || 1)) * sh; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+        c.strokeStyle = '#d4d4d8'; c.lineWidth = 1.5; c.stroke();
+      } else {
+        c.setLineDash([3, 4]); c.strokeStyle = '#3f3f48'; c.beginPath(); c.moveTo(sx, sy - sh / 2); c.lineTo(sx + sw, sy - sh / 2); c.stroke(); c.setLineDash([]);
+      }
       c.restore();
     }
   }
