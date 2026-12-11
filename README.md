@@ -18,7 +18,7 @@ transfer and every trade on a hash-chained ledger that anyone can verify.
 | Folder | What it is |
 |---|---|
 | `engine/` | Node.js bot. Claims rewards, funds the wallets, trades through Jupiter, writes the ledger and serves a read-only public API. |
-| `docs/` | Static website (no build step). Reads the API and shows the live chart, wallets, ledger, strategy and rules. Deploys to Vercel as-is. |
+| `./` | Static website (no build step). Reads the API and shows the live chart, wallets, ledger, strategy and rules. Deploys to Vercel as-is. |
 
 ---
 
@@ -31,7 +31,7 @@ transfer and every trade on a hash-chained ledger that anyone can verify.
 | **Published before it trades.** The engine writes the full wallet set to the ledger as a `manifest` entry at boot, before any trade. Any change to the wallets writes a new manifest. | `publishManifest()` |
 | **No trading against ourselves.** A direction lock: after any buy, none of the wallets may sell for `DIRECTION_COOLDOWN_SEC`, and the reverse. Our wallets can never sit on both sides of a move to fake volume. | `engine/src/guards.js` |
 | **Hard caps.** Max per trade, max per day and max slippage. A restart rebuilds the caps and the lock from the ledger, so it can't reset them. | `guards.js`, `restore()` |
-| **Tamper-evident.** `hash = sha256(prevHash + canonical(entry))`. Change one line of history and every hash after it breaks. Each trade also carries its Solana signature. | `engine/src/ledger.js`, `docs/assets/js/verify.js` |
+| **Tamper-evident.** `hash = sha256(prevHash + canonical(entry))`. Change one line of history and every hash after it breaks. Each trade also carries its Solana signature. | `engine/src/ledger.js`, `./assets/js/verify.js` |
 
 ## Strategies
 
@@ -95,7 +95,7 @@ node scripts/verify-ledger.js https://your-engine.example.com/api/ledger
 
 ## Deploy the site
 
-Edit **`docs/assets/js/config.js`**:
+Edit **`./assets/js/config.js`**:
 
 ```js
 API_URL: 'https://api.yourdomain.com',   // empty = clearly-labelled preview mode
@@ -105,8 +105,8 @@ SEED_SOL: 300,
 LINKS: { x: '…', telegram: '…', github: '…' },
 ```
 
-Then deploy the repo to Vercel (`vercel.json` serves `docs/`), or open
-`docs/index.html` locally. Set `CORS_ORIGIN` in the engine's `.env` to the site's origin.
+Then deploy the repo to Vercel (`vercel.json` serves `./`), or open
+`./index.html` locally. Set `CORS_ORIGIN` in the engine's `.env` to the site's origin.
 
 With no `API_URL`, the site is in **preview mode**: trading figures are simulated and a
 banner says so on every screen, but the wallet table and "SOL in wallets now" read the
