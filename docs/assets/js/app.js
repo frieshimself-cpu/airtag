@@ -250,7 +250,7 @@
     if (known.length) {
       FX.count($('#kSol'), totSol, 2);
       const pct = C.SEED_SOL ? Math.min(100, (totSol / C.SEED_SOL) * 100) : 0;
-      $('#kSolSub').textContent = C.SEED_SOL ? `${pct.toFixed(0)}% of ${FX.fmt(C.SEED_SOL, 0)} SOL starting capital` : `Across ${S.wallets.length} wallets, live`;
+      $('#kSolSub').textContent = C.SEED_SOL ? (totSol >= C.SEED_SOL ? `${FX.fmt(C.SEED_SOL, 0)} SOL total, topped up over time` : `${pct.toFixed(0)}% of ${FX.fmt(C.SEED_SOL, 0)} SOL total funded`) : `Across ${S.wallets.length} wallets, live`;
       $('#kSolBar').style.width = pct + '%';
       $('#vFunded').textContent = sol(totSol) + ' SOL';
     }
