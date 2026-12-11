@@ -21,6 +21,7 @@
     txs: new Map(),      // "sig:label" → entry
     seen: new Set(),     // signatures already fetched
     tf: 5,
+    ticks: [],
     candles: [],
     rpcOk: null,
     firstActivity: true,
@@ -112,7 +113,9 @@
 
   async function loadMarket() {
     if (S.prelaunch) { S.market = null; return; }
-    const j = await getJSON(`https://api.dexscreener.com/latest/dex/tokens/${MINT}`);
+    let j;
+    try { j = await getJSON(`https://api.dexscreener.com/latest/dex/tokens/${MINT}`, 1); }
+    catch { S.market = (await loadCurve()) || S.market; return; } // DexScreener down: read the chain
     const pairs = (j.pairs || []).filter((p) => p.chainId === 'solana' && p.baseToken?.address === MINT);
     // After graduation the pump.fun bonding-curve pair goes stale; prefer the live pool.
     const live = pairs.filter((p) => p.dexId !== 'pumpfun');
@@ -120,26 +123,64 @@
     const tx6 = (p) => (p.txns?.h6?.buys || 0) + (p.txns?.h6?.sells || 0);
     pool.sort((a, b) => tx6(b) - tx6(a) || (b.volume?.h24 || 0) - (a.volume?.h24 || 0) || (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
     const p = pool[0];
-    if (!p) { S.market = null; return; }
+    if (!p) { S.market = await loadCurve(); return; }
     S.market = {
       priceSol: Number(p.priceNative), priceUsd: Number(p.priceUsd),
       chg: p.priceChange?.h24 ?? null, mcap: p.marketCap ?? p.fdv ?? null,
       vol: p.volume?.h24 ?? null, liq: p.liquidity?.usd ?? null,
       buys: p.txns?.h24?.buys ?? null, sells: p.txns?.h24?.sells ?? null,
-      pair: p.pairAddress,
+      pair: p.pairAddress, src: 'dex',
     };
   }
 
+  // Straight from the pump.fun bonding curve on-chain, so price shows the
+  // moment the coin exists, before any indexer has picked it up.
+  const PUMP = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
+  async function solUsd() {
+    if (S.solUsd && Date.now() - S.solUsdAt < 60000) return S.solUsd;
+    const SOL = 'So11111111111111111111111111111111111111112';
+    try { const j = await getJSON(`https://lite-api.jup.ag/price/v3?ids=${SOL}`, 0); S.solUsd = Number(j[SOL].usdPrice); }
+    catch { try { const j = await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', 0); S.solUsd = Number(j.solana.usd); } catch { /* keep last */ } }
+    S.solUsdAt = Date.now();
+    return S.solUsd;
+  }
+  async function loadCurve() {
+    if (!S.curve) S.curve = await GHSol.findPda([new TextEncoder().encode('bonding-curve'), GHSol.b58decode(MINT)], PUMP);
+    const acc = await rpc('getAccountInfo', [S.curve, { encoding: 'base64' }]);
+    if (!acc?.value) return null;
+    const b = Uint8Array.from(atob(acc.value.data[0]), (c) => c.charCodeAt(0));
+    const dv = new DataView(b.buffer);
+    const vTok = Number(dv.getBigUint64(8, true)), vSol = Number(dv.getBigUint64(16, true)), rSol = Number(dv.getBigUint64(32, true));
+    if (!vTok || b[48]) return null; // empty or graduated: wait for the pool to be indexed
+    const priceSol = (vSol / 1e9) / (vTok / 1e6), usdPx = await solUsd();
+    const priceUsd = usdPx ? priceSol * usdPx : null;
+    return { priceSol, priceUsd, chg: null, mcap: priceUsd && S.supply ? priceUsd * S.supply : null, vol: null, liq: usdPx ? (rSol / 1e9) * usdPx : null, buys: null, sells: null, pair: null, src: 'curve' };
+  }
+
   async function loadCandles() {
-    if (S.prelaunch || !S.market?.pair) { S.candles = []; return; }
+    if (S.prelaunch || !S.market?.pair) { tickCandles(); return; }
     const [frame, agg] = S.tf >= 60 ? ['hour', S.tf / 60] : ['minute', S.tf];
     const j = await getJSON(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${S.market.pair}/ohlcv/${frame}?aggregate=${agg}&limit=300&currency=token&token=${MINT}`);
     S.candles = (j.data?.attributes?.ohlcv_list || []).slice().reverse().map(([t, o, h, l, c]) => ({ t: t * 1000, o: +o, h: +h, l: +l, c: +c }));
-    S.candlesAt = Date.now();
+    if (S.candles.length) S.candlesAt = Date.now(); else tickCandles();
   }
 
   // Candles change slowly and GeckoTerminal rate-limits, so fetch them every
   // 30s; in between, move the last candle with the live DexScreener price.
+  // Every price we read is kept, so the chart has a live line even before
+  // GeckoTerminal has candles for a brand-new pair.
+  function tickCandles() {
+    const px = S.market?.priceSol;
+    if (px) { S.ticks.push({ t: Date.now(), p: px }); if (S.ticks.length > 2000) S.ticks.shift(); }
+    if (S.candles.length && S.market?.src === 'dex' && S.candlesAt) return;
+    const by = new Map();
+    for (const { t, p } of S.ticks) {
+      const k = Math.floor(t / 60000) * 60000, c = by.get(k);
+      if (!c) by.set(k, { t: k, o: p, h: p, l: p, c: p }); else { c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p; }
+    }
+    S.candles = [...by.values()];
+  }
+
   async function refreshCandles() {
     if (S.candles.length && Date.now() - (S.candlesAt || 0) < 30000) {
       const k = S.candles[S.candles.length - 1], px = S.market?.priceSol;
@@ -239,21 +280,19 @@
     $('#hcCap').textContent = usd(m.mcap);
     $('#kPrice').textContent = m.priceUsd ? '$' + GHfmtP(m.priceUsd) : '—'; $('#kPriceSub').textContent = GHfmtP(m.priceSol) + ' SOL';
     $('#kCap').textContent = usd(m.mcap); $('#kCapSub').textContent = 'Fully diluted, USD';
-    $('#kVol').textContent = usd(m.vol); $('#kVolSub').textContent = m.liq != null ? 'Liquidity ' + usd(m.liq) : 'Last 24 hours';
-    $('#chartSrc').textContent = 'Source: GeckoTerminal';
+    if (m.src === 'curve') {
+      $('#kVol').textContent = 'Live'; $('#kVolSub').textContent = m.liq != null ? usd(m.liq) + ' in bonding curve' : 'On the bonding curve';
+      $('#chartSrc').textContent = 'Source: pump.fun bonding curve, live';
+    } else {
+      $('#kVol').textContent = usd(m.vol); $('#kVolSub').textContent = m.liq != null ? 'Liquidity ' + usd(m.liq) : 'Last 24 hours';
+      $('#chartSrc').textContent = S.candlesAt ? 'Source: GeckoTerminal' : 'Source: live price';
+    }
   }
 
   function renderBalances() {
     const known = S.wallets.filter((w) => w.sol != null);
     const totSol = known.reduce((a, w) => a + w.sol, 0);
     const totTok = S.wallets.reduce((a, w) => a + (w.tok || 0), 0);
-    if (known.length) {
-      FX.count($('#kSol'), totSol, 2);
-      const pct = C.SEED_SOL ? Math.min(100, (totSol / C.SEED_SOL) * 100) : 0;
-      $('#kSolSub').textContent = C.SEED_SOL ? (totSol >= C.SEED_SOL ? `${FX.fmt(C.SEED_SOL, 0)} SOL total, topped up over time` : `${pct.toFixed(0)}% of ${FX.fmt(C.SEED_SOL, 0)} SOL total funded`) : `Across ${S.wallets.length} wallets, live`;
-      $('#kSolBar').style.width = pct + '%';
-      $('#vFunded').textContent = sol(totSol) + ' SOL';
-    }
     const tokTxt = S.prelaunch ? '—' : S.prelaunch === false ? compact(totTok) : '—';
     $('#kTok').textContent = tokTxt;
     $('#kTokSub').textContent = S.prelaunch ? 'Starts at launch' : S.supply ? ((totTok / S.supply) * 100).toFixed(2) + '% of supply' : 'Tokens';
@@ -330,8 +369,7 @@
 
   /* ── live ticker tape ────────────────────────────────────── */
   function renderTape() {
-    const m = S.market, known = S.wallets.filter((w) => w.sol != null);
-    const tot = known.reduce((a, w) => a + w.sol, 0);
+    const m = S.market;
     const last = sortedTx()[0];
     const item = (k, v, cls = '') => `<span>${k} <b class="${cls}">${esc(v)}</b></span>`;
     const items = [];
@@ -341,7 +379,7 @@
       items.push(item('Mkt cap', usd(m.mcap)), item('24h vol', usd(m.vol)), item('Liquidity', usd(m.liq)));
       if (m.buys != null) items.push(item('24h buys / sells', `${m.buys} / ${m.sells}`));
     } else items.push(item(TK, S.prelaunch ? 'Pre-launch' : 'Loading…'));
-    items.push(item('SOL in wallets', known.length ? `${sol(tot)} / ${FX.fmt(C.SEED_SOL, 0)}` : '—'));
+    items.push(item('Capital', `${FX.fmt(C.SEED_SOL, 0)} SOL`));
     items.push(item('Wallets', `${S.wallets.length} public`), item('Executes via', 'Axiom'), item('Chain', 'Solana'));
     items.push(item('Last wallet tx', last ? rel(last.ts) : '—'), item('Refresh', 'Every 5s'));
     const html = items.join('');
@@ -400,6 +438,7 @@
     $$('.seed').forEach((el) => { el.textContent = FX.fmt(C.SEED_SOL, 0); });
     $('#heroWalletCount').textContent = S.wallets.length;
     $('#vWallets').textContent = S.wallets.length;
+    $$('.wcn').forEach((el) => { el.textContent = S.wallets.length; });
     const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
     const word = WORDS[S.wallets.length] || String(S.wallets.length);
     $$('.wcw').forEach((el) => { el.textContent = el.classList.contains('cap') ? word[0].toUpperCase() + word.slice(1) : word; });
@@ -451,7 +490,9 @@
     if (manual) btn.disabled = true;
     try { await loadMint(); S.rpcOk = true; } catch { S.rpcOk = false; }
     renderStatus();
-    const [, , act] = await Promise.allSettled([loadBalances(), loadMarket().then(refreshCandles), loadActivity()]);
+    // Price paints as soon as it arrives; wallet history can take longer.
+    const market = loadMarket().then(refreshCandles).then(() => { renderMarket(); renderChart(); renderTape(); document.body.classList.add('ready'); });
+    const [, , act] = await Promise.allSettled([loadBalances(), market, loadActivity()]);
     renderStatus();
     renderBalances();
     renderMarket();
@@ -478,5 +519,11 @@
   renderChart();
   refresh();
   setInterval(refresh, C.REFRESH_MS);
+  // Before launch, look for the token every 1.5s so the page goes live the
+  // moment it exists on-chain, without waiting for the next full refresh.
+  setInterval(async () => {
+    if (S.prelaunch !== true || !MINT || busy || document.hidden) return;
+    try { const info = await rpc('getAccountInfo', [MINT, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]); if (info?.value) refresh(); } catch { /* next tick */ }
+  }, 1500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();

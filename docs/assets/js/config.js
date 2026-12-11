@@ -33,7 +33,7 @@ window.GH_CONFIG = {
     buy: '',
     x: '',
     telegram: '',
-    github: 'https://github.com/frieshimself-cpu/airtag',
+    github: '',
   },
 
   RPC_URL: 'https://solana-rpc.publicnode.com',
