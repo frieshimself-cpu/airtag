@@ -1,9 +1,10 @@
 # GLASSHOUSE
 
-**A market maker with nothing to hide.**
+**Transparent market making for $MM.**
 
-GLASSHOUSE takes a memecoin's pump.fun creator rewards, splits them across a set of
-public wallets, and spends them on the chart. It publishes every wallet, every
+$MM launches with 300 SOL of starting capital across 10 published wallets. From then
+on, GLASSHOUSE claims the coin's pump.fun creator rewards, adds them to the same wallets,
+and trades into the chart. It publishes every wallet, every
 transfer and every trade on a hash-chained ledger that anyone can verify.
 
 ```
@@ -25,7 +26,8 @@ transfer and every trade on a hash-chained ledger that anyone can verify.
 
 | Rule | Where |
 |---|---|
-| **Fees only.** The engine only moves SOL it claimed as creator rewards. It tracks claimed minus distributed, and the vault never sends more than that. | `engine/src/engine.js` → `distribute()` |
+| **Seed, then rewards.** The wallets start with a published `SEED_SOL` (300). After that, the vault only forwards SOL it claimed as creator rewards, tracked as claimed minus distributed. | `engine/src/engine.js` → `distribute()` |
+| **The published wallets are the trading wallets.** The engine refuses to start unless its keypairs match `engine/wallets.public.json` exactly and in order. | `engine/src/wallets.js` → `checkPublished()` |
 | **Published before it trades.** The engine writes the full wallet set to the ledger as a `manifest` entry at boot, before any trade. Any change to the wallets writes a new manifest. | `publishManifest()` |
 | **No trading against ourselves.** A direction lock: after any buy, none of the wallets may sell for `DIRECTION_COOLDOWN_SEC`, and the reverse. Our wallets can never sit on both sides of a move to fake volume. | `engine/src/guards.js` |
 | **Hard caps.** Max per trade, max per day and max slippage. A restart rebuilds the caps and the lock from the ledger, so it can't reset them. | `guards.js`, `restore()` |
@@ -52,8 +54,8 @@ cd engine
 npm install
 cp .env.example .env          # then edit TOKEN_MINT, RPC_URL, strategy…
 npm run import-creator        # paste the deployer wallet's base58 secret (read from stdin, not saved in history)
-npm run wallets -- 8          # creates 8 executor keypairs in keys/wallets/
-npm test                      # 15 tests: strategy, guards, ledger, engine
+npm run import-wallets        # paste the 10 market-making wallets' secret keys, W01 first (checked against wallets.public.json)
+npm test                      # 16 tests: strategy, guards, ledger, wallets, engine
 npm start
 ```
 
@@ -96,16 +98,19 @@ node scripts/verify-ledger.js https://your-engine.example.com/api/ledger
 Edit **`site/assets/js/config.js`**:
 
 ```js
-API_URL: 'https://your-engine.example.com',   // empty = clearly-labelled DEMO feed
-TOKEN: { ticker: 'GLASS', mint: '<your CA>' },
+API_URL: 'https://api.yourdomain.com',   // empty = clearly-labelled preview mode
+TOKEN: { ticker: 'MM', mint: '<your CA>' },
+WALLETS: [ /* the 10 published addresses, already filled in */ ],
+SEED_SOL: 300,
 LINKS: { x: '…', telegram: '…', github: '…' },
 ```
 
 Then deploy the repo to Vercel (`vercel.json` serves `site/`), or open
 `site/index.html` locally. Set `CORS_ORIGIN` in the engine's `.env` to the site's origin.
 
-With no `API_URL`, the site runs a simulated feed and shows **DEMO** in the nav plus a
-banner on every screen. It never shows a fake contract address. If an `API_URL` is
+With no `API_URL`, the site is in **preview mode**: trading figures are simulated and a
+banner says so on every screen, but the wallet table and "SOL in wallets now" read the
+10 published wallets' real balances straight from Solana. It never shows a fake contract address. If an `API_URL` is
 set but the engine is down, the site shows **ENGINE OFFLINE** and never falls back
 to fake data.
 

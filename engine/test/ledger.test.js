@@ -42,3 +42,13 @@ test('totals aggregate by type', () => {
   ]);
   assert.deepEqual(t, { claimedSol: 2, fundedSol: 1, spentSol: 0.5, boughtTokens: 100, soldTokens: 30, receivedSol: 0.2, burnedTokens: 70, buys: 1, sells: 1, trades: 2 });
 });
+
+import { checkPublished } from '../src/wallets.js';
+test('published wallet list must match loaded keypairs exactly and in order', () => {
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gh-')), 'pub.json');
+  fs.writeFileSync(f, JSON.stringify({ executors: ['A', 'B'] }));
+  assert.doesNotThrow(() => checkPublished(['A', 'B'], f));
+  assert.throws(() => checkPublished(['B', 'A'], f), /W01: published A/);
+  assert.throws(() => checkPublished(['A'], f), /published 2 wallets, found 1/);
+  assert.doesNotThrow(() => checkPublished(['X'], f + '.missing'));
+});

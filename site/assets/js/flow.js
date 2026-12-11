@@ -2,7 +2,7 @@
    Ambient particles idle along every path; real ledger events fire bright bursts
    down the exact path they took (claim, fund to Wxx, buy from Wxx). */
 (function () {
-  const ACID = '#d4ff3a', ICE = '#7cf7ff', VIOLET = '#b59cff', SELL = '#ff4d8d', INK = '#edede8', DIM = '#75757a';
+  const ACID = '#3ddc97', ICE = '#8fd3ff', VIOLET = '#b8a6ff', SELL = '#e0559b', INK = '#e8eaed', DIM = '#7d848e';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   class Flow {
@@ -42,7 +42,7 @@
       this.src = P(0.09, 0.5);
       this.vault = P(0.33, 0.5);
       this.chart = P(0.9, 0.5);
-      this.ws = this.labels.map((label, i) => ({ label, ...P(0.62, n === 1 ? 0.5 : 0.1 + (0.8 * i) / (n - 1)) }));
+      this.ws = this.labels.map((label, i) => ({ label, ...P(0.62, n === 1 ? 0.5 : 0.08 + (0.84 * i) / (n - 1)) }));
     }
 
     path(a, b) {
@@ -83,17 +83,17 @@
       const c = this.ctx;
       const glow = hit ? hit.t : 0;
       c.save();
-      c.fillStyle = 'rgba(8,8,10,0.92)';
-      c.strokeStyle = glow ? hit.color : 'rgba(237,237,232,0.22)';
+      c.fillStyle = '#16191d';
+      c.strokeStyle = glow ? hit.color : '#2d323a';
       c.lineWidth = 1;
-      if (glow) { c.shadowColor = hit.color; c.shadowBlur = 30 * glow; }
+      if (glow) { c.shadowColor = hit.color; c.shadowBlur = 16 * glow; }
       c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 8); c.fill(); c.stroke();
       c.shadowBlur = 0;
       c.fillStyle = color;
-      c.font = `800 ${h > 50 ? 15 : 12}px Unbounded, sans-serif`;
+      c.font = `600 ${h > 50 ? 14 : 12}px Inter, sans-serif`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(label, x, sub ? y - 7 : y + 1);
-      if (sub) { c.fillStyle = DIM; c.font = '500 9px "JetBrains Mono", monospace'; c.fillText(sub, x, y + 11); }
+      if (sub) { c.fillStyle = DIM; c.font = '400 11px Inter, sans-serif'; c.fillText(sub, x, y + 12); }
       c.restore();
     }
 
@@ -106,7 +106,7 @@
       // wires
       c.lineWidth = 1;
       const wires = [this.path(this.src, this.vault), ...this.ws.map((w) => this.path(this.vault, w)), ...this.ws.map((w) => this.path(w, this.chart))];
-      c.strokeStyle = 'rgba(237,237,232,0.10)';
+      c.strokeStyle = 'rgba(232,234,237,0.09)';
       for (const p of wires) { c.beginPath(); c.moveTo(p[0].x, p[0].y); c.bezierCurveTo(p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y); c.stroke(); }
 
       // particles
@@ -117,9 +117,9 @@
         if (p.t < 0) return true;
         if (p.t > 1) return false;
         const q = this.at(p.path, p.t);
-        c.globalAlpha = p.bright ? 1 : 0.35 * Math.sin(p.t * Math.PI);
+        c.globalAlpha = p.bright ? 0.95 : 0.28 * Math.sin(p.t * Math.PI);
         c.fillStyle = p.color;
-        if (p.bright) { c.shadowColor = p.color; c.shadowBlur = 14; }
+        if (p.bright) { c.shadowColor = p.color; c.shadowBlur = 6; }
         c.beginPath(); c.arc(q.x, q.y, p.size, 0, Math.PI * 2); c.fill();
         c.shadowBlur = 0;
         return true;
@@ -131,22 +131,22 @@
 
       // nodes
       const big = this.vertical ? [128, 46] : [150, 60];
-      this.node(this.src.x, this.src.y, big[0], big[1], 'REWARDS', 'from every trade', ICE, null);
-      this.node(this.vault.x, this.vault.y, big[0], big[1], 'VAULT', 'claims + splits', ACID, this.hits.VAULT);
-      const ww = this.vertical ? Math.min(44, (W - 20) / this.ws.length - 4) : 70;
-      for (const w of this.ws) this.node(w.x, w.y, ww, this.vertical ? 30 : 32, w.label, null, INK, this.hits[w.label]);
+      this.node(this.src.x, this.src.y, big[0], big[1], 'Creator rewards', 'from every trade', ICE, null);
+      this.node(this.vault.x, this.vault.y, big[0], big[1], 'Vault', 'claims and splits', ACID, this.hits.VAULT);
+      const ww = this.vertical ? Math.min(44, (W - 20) / this.ws.length - 4) : 64;
+      for (const w of this.ws) this.node(w.x, w.y, ww, this.vertical ? 28 : 26, w.label, null, INK, this.hits[w.label]);
 
       // chart node with live sparkline
       const cw = big[0], ch = this.vertical ? 56 : 92;
       this.node(this.chart.x, this.chart.y, cw, ch, '', null, INK, null);
       c.save();
-      c.fillStyle = ACID; c.font = '800 12px Unbounded, sans-serif'; c.textAlign = 'left';
-      c.fillText('CHART', this.chart.x - cw / 2 + 12, this.chart.y - ch / 2 + 18);
+      c.fillStyle = INK; c.font = '600 12px Inter, sans-serif'; c.textAlign = 'left';
+      c.fillText('Market', this.chart.x - cw / 2 + 12, this.chart.y - ch / 2 + 18);
       const sx = this.chart.x - cw / 2 + 12, sw = cw - 24, sy = this.chart.y + ch / 2 - 10, sh = ch - 34;
       const mn = Math.min(...this.spark), mxv = Math.max(...this.spark);
       c.beginPath();
       this.spark.forEach((v, i) => { const x = sx + (i / (this.spark.length - 1)) * sw, y = sy - ((v - mn) / (mxv - mn || 1)) * sh; i ? c.lineTo(x, y) : c.moveTo(x, y); });
-      c.strokeStyle = ACID; c.lineWidth = 2; c.shadowColor = ACID; c.shadowBlur = 10; c.stroke();
+      c.strokeStyle = ACID; c.lineWidth = 2; c.stroke();
       c.restore();
     }
   }

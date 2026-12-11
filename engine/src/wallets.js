@@ -27,7 +27,23 @@ export function loadWallets(cfg) {
     const kp = readKeypair(path.join(cfg.walletsDir, f));
     return { label: 'W' + String(i + 1).padStart(2, '0'), role: 'executor', kp, address: kp.publicKey.toBase58() };
   });
+  checkPublished(executors.map((w) => w.address), cfg.publishedWallets);
   return { vault, executors };
+}
+
+/**
+ * If a published wallet list exists (wallets.public.json), the loaded keypairs
+ * must match it exactly and in order, so the wallets on the website are the ones trading.
+ */
+export function checkPublished(addresses, file) {
+  if (!file || !fs.existsSync(file)) return;
+  const published = JSON.parse(fs.readFileSync(file, 'utf8')).executors || [];
+  const problems = [];
+  if (published.length !== addresses.length) problems.push(`published ${published.length} wallets, found ${addresses.length} keypairs`);
+  published.forEach((a, i) => {
+    if (addresses[i] !== a) problems.push(`W${String(i + 1).padStart(2, '0')}: published ${a}, keypair is ${addresses[i] || 'missing'}`);
+  });
+  if (problems.length) throw new Error(`wallet keys don't match ${file}:\n  ` + problems.join('\n  '));
 }
 
 /** What gets published: labels, roles and addresses. Never key material. */

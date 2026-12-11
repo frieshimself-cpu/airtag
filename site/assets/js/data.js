@@ -72,7 +72,8 @@
       const addr = (suffix = '') => { let s = ''; for (let i = 0; i < 44 - suffix.length; i++) s += B58[Math.floor(r() * 58)]; return s + suffix; };
       this.mint = addr('pump');
       this.wallets = [{ label: 'VAULT', role: 'vault', address: addr(), sol: 0.02, tokens: 0 }];
-      for (let i = 1; i <= 8; i++) this.wallets.push({ label: 'W' + String(i).padStart(2, '0'), role: 'executor', address: addr(), sol: 0, tokens: 0 });
+      this.n = (C.WALLETS && C.WALLETS.length) || 8;
+      for (let i = 1; i <= this.n; i++) this.wallets.push({ label: 'W' + String(i).padStart(2, '0'), role: 'executor', address: addr(), sol: 0, tokens: 0 });
       this.params = {
         mode: 'defend', minTradeSol: 0.01, maxTradeSol: 0.5, maxDailySol: 10, twapIntervalSec: 180, twapSliceFraction: 0.1,
         dipThresholdPct: 6, dipWindowMin: 20, idleBudgetSol: 2, mmBandPct: 10, mmEmaMin: 60, mmMaxSellPct: 5,
@@ -102,8 +103,8 @@
       const vault = this.wallets[0];
       const sol = +(0.08 + this.r() * 0.32).toFixed(6);
       this.append('claim', ts, { wallet: vault.address, label: 'VAULT', sol, sig: this.sig() });
-      const per = +(sol / 8).toFixed(6);
-      for (let i = 1; i <= 8; i++) {
+      const per = +(sol / this.n).toFixed(6);
+      for (let i = 1; i <= this.n; i++) {
         const w = this.wallets[i];
         w.sol += per;
         this.append('fund', ts + i * 900, { from: vault.address, to: w.address, label: w.label, sol: per, sig: this.sig() });
@@ -124,9 +125,11 @@
     }
 
     step(p) {
-      // a jittery meme chart: noise + momentum + occasional dumps and sends
+      // a jittery meme chart: noise + momentum + occasional dumps and sends,
+      // pulled back toward a slowly rising trend so the preview never runs away
+      this.trend = (this.trend || p) * 1.00018;
       const r = this.r();
-      let drift = (this.r() - 0.5) * 0.028 + (this.mom || 0);
+      let drift = (this.r() - 0.5) * 0.028 + (this.mom || 0) + Math.log(this.trend / p) * 0.03;
       if (r < 0.012) drift -= 0.07 + this.r() * 0.08;
       else if (r < 0.022) drift += 0.06 + this.r() * 0.08;
       this.mom = (this.mom || 0) * 0.92 + drift * 0.06;
@@ -188,5 +191,26 @@
     async candles(tfMin) { return { unit: 'SOL', source: 'simulated', candles: candlesFromSamples(this.samples, tfMin) }; }
   }
 
-  window.GHData = { LiveSource, DemoSource, totalsFrom, candlesFromSamples };
+  /* ── real on-chain balances for the published wallets ─────── */
+  async function rpc(method, params) {
+    const r = await fetch(C.RPC_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j.result;
+  }
+  async function chainWallets(list, mint) {
+    const res = await rpc('getMultipleAccounts', [list.map((w) => w.address), { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]);
+    const out = list.map((w, i) => ({ ...w, sol: (res.value[i]?.lamports || 0) / 1e9, tokens: 0 }));
+    if (mint) {
+      await Promise.all(out.map(async (w) => {
+        try {
+          const t = await rpc('getTokenAccountsByOwner', [w.address, { mint }, { encoding: 'jsonParsed' }]);
+          w.tokens = t.value.reduce((a, x) => a + Number(x.account.data.parsed.info.tokenAmount.uiAmount || 0), 0);
+        } catch { /* leave 0 */ }
+      }));
+    }
+    return out;
+  }
+
+  window.GHData = { LiveSource, DemoSource, totalsFrom, candlesFromSamples, chainWallets };
 })();

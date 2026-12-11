@@ -10,7 +10,8 @@
     "wallets": "node scripts/gen-wallets.js",
     "import-creator": "node scripts/import-creator.js",
     "verify": "node scripts/verify-ledger.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "import-wallets": "node scripts/import-wallets.js"
   },
   "dependencies": {
     "@solana/spl-token": "^0.4.15",

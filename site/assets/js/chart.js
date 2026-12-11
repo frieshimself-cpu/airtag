@@ -3,7 +3,7 @@
    engine: ▲ acid = buy (below the candle), ▼ pink = sell (above). Shape and
    position carry the meaning too, so it never relies on colour alone. */
 (function () {
-  const ACID = '#d4ff3a', SELL = '#ff4d8d', INK = '#edede8', INK2 = '#b9b9b3', DIM = '#75757a', BG = '#060607';
+  const ACID = '#1fb866', SELL = '#e0559b', INK = '#e8eaed', INK2 = '#9aa1ab', DIM = '#7d848e', BG = '#111316', LAST = '#3ddc97';
 
   const fmtP = (p) => {
     if (!p) return '—';
@@ -72,7 +72,7 @@
       c.textAlign = 'left'; c.textBaseline = 'middle';
       for (let g = 0; g <= 4; g++) {
         const p = lo + ((hi - lo) * g) / 4, yy = Math.round(y(p)) + 0.5;
-        c.strokeStyle = 'rgba(237,237,232,0.06)'; c.lineWidth = 1;
+        c.strokeStyle = 'rgba(232,234,237,0.06)'; c.lineWidth = 1;
         c.beginPath(); c.moveTo(padL, yy); c.lineTo(padL + plotW, yy); c.stroke();
         c.fillStyle = DIM; c.fillText(fmtP(p), padL + plotW + 10, yy);
       }
@@ -90,19 +90,19 @@
       cs.forEach((k, i) => {
         const xx = Math.round(x(i)) + 0.5;
         const up = k.c >= k.o;
-        c.strokeStyle = up ? INK2 : '#5a5a60'; c.lineWidth = 1;
+        c.strokeStyle = up ? INK2 : '#596069'; c.lineWidth = 1;
         c.beginPath(); c.moveTo(xx, y(k.h)); c.lineTo(xx, y(k.l)); c.stroke();
         const top = y(Math.max(k.o, k.c)), bot = y(Math.min(k.o, k.c));
         const h = Math.max(1, bot - top);
         if (up) { c.fillStyle = BG; c.fillRect(xx - bw / 2, top, bw, h); c.strokeRect(xx - bw / 2, top, bw, h); }
-        else { c.fillStyle = '#4a4a50'; c.fillRect(xx - bw / 2, top, bw, h); }
+        else { c.fillStyle = '#454b54'; c.fillRect(xx - bw / 2, top, bw, h); }
       });
 
       // engine markers
       const tri = (xx, yy, up, color, count) => {
         const s = Math.max(6, Math.min(9, slot * 0.55));
         c.save();
-        c.shadowColor = color; c.shadowBlur = 14;
+        
         c.beginPath();
         if (up) { c.moveTo(xx, yy - s); c.lineTo(xx + s, yy + s * 0.7); c.lineTo(xx - s, yy + s * 0.7); }
         else { c.moveTo(xx, yy + s); c.lineTo(xx + s, yy - s * 0.7); c.lineTo(xx - s, yy - s * 0.7); }
@@ -123,19 +123,19 @@
       // last price line
       const last = cs[cs.length - 1];
       const ly = Math.round(y(last.c)) + 0.5;
-      c.setLineDash([3, 4]); c.strokeStyle = 'rgba(212,255,58,0.6)';
+      c.setLineDash([3, 4]); c.strokeStyle = 'rgba(61,220,151,0.55)';
       c.beginPath(); c.moveTo(padL, ly); c.lineTo(padL + plotW, ly); c.stroke(); c.setLineDash([]);
-      c.fillStyle = ACID; c.beginPath(); c.roundRect(padL + plotW + 4, ly - 10, padR - 8, 20, 4); c.fill();
-      c.fillStyle = '#0a0d00'; c.font = '700 10px "JetBrains Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillStyle = LAST; c.beginPath(); c.roundRect(padL + plotW + 4, ly - 10, padR - 8, 20, 4); c.fill();
+      c.fillStyle = '#04140c'; c.font = '700 10px "JetBrains Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle';
       c.fillText(fmtP(last.c), padL + plotW + 10, ly);
 
       // hover
       if (this.hover && this.hover.x < padL + plotW) {
         const i = Math.max(0, Math.min(cs.length - 1, Math.round(cs.length - 0.5 - (padL + plotW - this.hover.x) / slot)));
         const k = cs[i], xx = Math.round(x(i)) + 0.5;
-        c.strokeStyle = 'rgba(237,237,232,0.25)'; c.lineWidth = 1;
+        c.strokeStyle = 'rgba(232,234,237,0.22)'; c.lineWidth = 1;
         c.beginPath(); c.moveTo(xx, padT); c.lineTo(xx, padT + plotH); c.stroke();
-        c.fillStyle = 'rgba(237,237,232,0.04)'; c.fillRect(xx - slot / 2, padT, slot, plotH);
+        c.fillStyle = 'rgba(232,234,237,0.035)'; c.fillRect(xx - slot / 2, padT, slot, plotH);
         const evs = byT.get(k.t) || [];
         const d = new Date(k.t);
         let html = `<div class="t">${d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>`;

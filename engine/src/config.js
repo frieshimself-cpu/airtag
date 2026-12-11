@@ -18,11 +18,12 @@ export const SOL_MINT = 'So11111111111111111111111111111111111111112';
 
 export function loadConfig() {
   const cfg = {
-    rpcUrl: str('RPC_URL', 'https://api.mainnet-beta.solana.com'),
+    rpcUrl: str('RPC_URL', 'https://solana-rpc.publicnode.com'),
     mint: str('TOKEN_MINT', ''),
-    ticker: str('TOKEN_TICKER', 'GLASS'),
+    ticker: str('TOKEN_TICKER', 'MM'),
     creatorKeypair: str('CREATOR_KEYPAIR', './keys/creator.json'),
     walletsDir: str('WALLETS_DIR', './keys/wallets'),
+    publishedWallets: str('PUBLISHED_WALLETS', './wallets.public.json'),
     ledgerPath: str('LEDGER_PATH', './data/ledger.jsonl'),
 
     claim: {
@@ -54,6 +55,7 @@ export function loadConfig() {
     slippageBps: num('SLIPPAGE_BPS', 300),
     maxPriorityLamports: num('MAX_PRIORITY_LAMPORTS', 1_000_000),
     boughtTokens: str('BOUGHT_TOKENS', 'hold'), // hold | burn
+    seedSol: num('SEED_SOL', 0), // starting capital put into the executor wallets at launch
 
     jupApi: str('JUP_API', 'https://lite-api.jup.ag/swap/v1'),
     pumpPortalApi: str('PUMPPORTAL_API', 'https://pumpportal.fun/api/trade-local'),
@@ -80,6 +82,7 @@ export function publicParams(cfg) {
     ...cfg.strategy,
     slippageBps: cfg.slippageBps,
     boughtTokens: cfg.boughtTokens,
+    seedSol: cfg.seedSol,
     claimIntervalSec: cfg.claim.intervalSec,
     tickSec: cfg.tickSec,
     dryRun: cfg.dryRun,
