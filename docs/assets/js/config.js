@@ -38,6 +38,6 @@ window.GH_CONFIG = {
 
   RPC_URL: 'https://solana-rpc.publicnode.com',
   EXPLORER: 'https://solscan.io',
-  REFRESH_MS: 60000,   // how often the page re-reads the chain
+  REFRESH_MS: 5000,    // how often the page re-reads the chain (ms)
   TX_PER_WALLET: 15,   // recent transactions read per wallet
 };

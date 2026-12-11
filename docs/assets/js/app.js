@@ -369,7 +369,8 @@
   /* ── refresh loop ────────────────────────────────────────── */
   let busy = false;
   async function refresh(manual) {
-    if (busy) return; busy = true;
+    if (busy || (document.hidden && !manual)) return; // skip while a refresh runs or the tab is hidden
+    busy = true;
     const btn = $('#txRefresh');
     if (manual) btn.disabled = true;
     try { await loadMint(); S.rpcOk = true; } catch { S.rpcOk = false; }
@@ -396,4 +397,5 @@
   renderChart();
   refresh();
   setInterval(refresh, C.REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();
