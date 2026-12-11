@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>$MM: The Transparent Market Maker</title>
-  <meta name="description" content="$MM launches with 300 SOL of market-making capital across 10 published wallets, topped up by creator rewards. Every wallet, transfer and trade is public and verifiable." />
+  <meta name="description" content="$MM is market-made in the open: public wallets, a bot that trades through Axiom, and every balance and trade read live from Solana." />
   <meta name="theme-color" content="#08090b" />
   <meta property="og:title" content="$MM: The Transparent Market Maker" />
-  <meta property="og:description" content="300 SOL of market-making capital across 10 public wallets. Every trade published and verifiable." />
+  <meta property="og:description" content="Market making, in the open. Public wallets, bot trades via Axiom, every trade read live from Solana." />
   <meta property="og:image" content="https://marketmakerpf.xyz/assets/img/og.jpg" />
   <meta property="og:url" content="https://marketmakerpf.xyz/" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -17,7 +17,7 @@
   <link rel="preload" href="assets/img/cat.jpg" as="image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -47,20 +47,17 @@
     <!-- ── Hero ───────────────────────────────────────────── -->
     <section class="hero container">
       <div class="hero-copy">
-        <a class="announce reveal" href="#wallets">
-          <span class="announce-tag">On-chain</span>
-          <span>Every market-making wallet public. Every trade on-chain.</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <h1 class="reveal">The transparent <span class="h1-accent">market maker.</span></h1>
+        <div class="kicker reveal"><i></i><span class="tk">$MM</span> / Transparent market making</div>
+        <h1 class="reveal">Market making.<span class="h1-serif">In the open.</span></h1>
         <p class="lead reveal">
           <span class="tk">$MM</span> is market-made in the open from <b id="heroWalletCount">10</b> published wallets,
           topped up by every creator reward the coin earns.
           A bot trades from them through <b>Axiom</b>, and this page reads every trade straight from Solana.
         </p>
         <div class="cta-row reveal">
-          <a class="btn btn-primary btn-lg" id="buyBtn2" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
-          <a class="btn btn-secondary btn-lg" href="#wallets">View the wallets</a>
+          <a class="btn btn-primary btn-lg" id="buyBtn2" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-secondary btn-lg" href="#wallets">View the wallets <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-secondary btn-lg" id="dexBtn" href="#" target="_blank" rel="noopener">Chart <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
         <button class="ca reveal" id="caBtn" title="Copy contract address">
           <span class="ca-label">CA</span>
@@ -70,28 +67,19 @@
             <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
           </span>
         </button>
+        <div class="runs-on reveal"><span>Runs on</span><b>Solana</b><b>pump.fun</b><b>Axiom</b><b>DexScreener</b><b>Solscan</b></div>
       </div>
 
       <div class="hero-art reveal">
-        <div class="mascot">
-          <svg class="mascot-bars" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><line x1="15" y1="233" x2="15" y2="294" /><rect x="8" y="245" width="14" height="37" rx="2" class="u" /><line x1="43" y1="229" x2="43" y2="285" /><rect x="36" y="241" width="14" height="32" rx="2" class="u" /><line x1="71" y1="208" x2="71" y2="263" /><rect x="64" y="220" width="14" height="31" rx="2" class="u" /><line x1="99" y1="249" x2="99" y2="306" /><rect x="92" y="261" width="14" height="33" rx="2" class="d" /><line x1="127" y1="198" x2="127" y2="265" /><rect x="120" y="210" width="14" height="43" rx="2" class="u" /><line x1="155" y1="201" x2="155" y2="256" /><rect x="148" y="213" width="14" height="31" rx="2" class="u" /><line x1="183" y1="157" x2="183" y2="249" /><rect x="176" y="169" width="14" height="68" rx="2" class="u" /><line x1="211" y1="165" x2="211" y2="242" /><rect x="204" y="177" width="14" height="53" rx="2" class="u" /><line x1="239" y1="178" x2="239" y2="232" /><rect x="232" y="190" width="14" height="30" rx="2" class="u" /><line x1="267" y1="220" x2="267" y2="281" /><rect x="260" y="232" width="14" height="37" rx="2" class="d" /><line x1="295" y1="232" x2="295" y2="303" /><rect x="288" y="244" width="14" height="47" rx="2" class="d" /><line x1="323" y1="184" x2="323" y2="247" /><rect x="316" y="196" width="14" height="39" rx="2" class="u" /><line x1="351" y1="143" x2="351" y2="235" /><rect x="344" y="155" width="14" height="68" rx="2" class="u" /><line x1="379" y1="140" x2="379" y2="227" /><rect x="372" y="152" width="14" height="63" rx="2" class="u" /><path class="trend" d="M0 330 C 80 300, 120 320, 170 250 S 260 200, 300 140 S 360 70, 400 40" /></svg>
-          <div class="mascot-glow" aria-hidden="true"></div>
-          <div class="mascot-frame">
+        <figure class="hero-panel">
+          <div class="hp-head"><span><span class="tk">$MM</span> / Head of market making</span><span>Mr. MM</span></div>
+          <div class="hp-body">
             <img src="assets/img/cat.jpg" width="474" height="465" alt="Mr. MM, the $MM mascot: a ginger cat in round glasses and a black suit in front of a green stock board" />
-            <div class="nameplate"><b>Mr. MM</b><span>Head of Market Making</span></div>
           </div>
-          <div class="chip chip-a"><span class="chip-dot"></span><span><b class="num" id="heroSol">—</b> SOL in wallets</span></div>
-          <div class="chip chip-b"><span class="chip-arrow">▲</span><span>Trades via <b>Axiom</b></span></div>
-          <div class="chip chip-c"><span class="chip-ico">10</span><span>Public wallets</span></div>
-        </div>
+          <figcaption class="hp-foot"><span>The bot trades through Axiom.</span><span>Every trade can be checked on Solana.</span></figcaption>
+        </figure>
       </div>
     </section>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <div class="marquee-row"><span>Transparent market maker</span><i>✦</i><span>Bot-run market making</span><i>✦</i><span>10 public wallets</span><i>✦</i><span>Trades via Axiom</span><i>✦</i><span>Read live from Solana</span><i>✦</i><span>Creator rewards in</span><i>✦</i><span>Every trade on Solscan</span><i>✦</i><span><span class="tk">$MM</span></span><i>✦</i></div><div class="marquee-row"><span>Transparent market maker</span><i>✦</i><span>Bot-run market making</span><i>✦</i><span>10 public wallets</span><i>✦</i><span>Trades via Axiom</span><i>✦</i><span>Read live from Solana</span><i>✦</i><span>Creator rewards in</span><i>✦</i><span>Every trade on Solscan</span><i>✦</i><span><span class="tk">$MM</span></span><i>✦</i></div>
-      </div>
-    </div>
 
     <section class="container dash-wrap">
       <!-- dashboard -->
@@ -128,12 +116,15 @@
 
     <!-- ── KPIs ───────────────────────────────────────────── -->
     <section class="container">
-      <div class="kpis reveal">
+      <div class="strip reveal">
+        <div class="strip-head"><span class="strip-tag"><i></i><span class="tk">$MM</span> · Solana mainnet</span><span>Live · refreshes every 5 seconds</span></div>
+        <div class="kpis">
         <div class="kpi"><div class="label">Price</div><div class="kpi-v num" id="kPrice">—</div><div class="kpi-sub" id="kPriceSub">In SOL</div></div>
         <div class="kpi"><div class="label">SOL in wallets now</div><div class="kpi-v num accent" id="kSol">—</div><div class="kpi-sub" id="kSolSub">Read from Solana</div></div>
         <div class="kpi"><div class="label"><span class="tk">$MM</span> held by wallets</div><div class="kpi-v num" id="kTok">—</div><div class="kpi-sub" id="kTokSub">—</div></div>
         <div class="kpi"><div class="label">Market cap</div><div class="kpi-v num" id="kCap">—</div><div class="kpi-sub" id="kCapSub">—</div></div>
         <div class="kpi"><div class="label">24h volume</div><div class="kpi-v num" id="kVol">—</div><div class="kpi-sub" id="kVolSub">—</div></div>
+      </div>
       </div>
     </section>
 
@@ -141,7 +132,7 @@
     <section class="section container" id="how">
       <header class="sec-head center reveal">
         <span class="eyebrow">How it works</span>
-        <h2>Capital in, trades out, all of it public</h2>
+        <h2>Capital in, trades out. <em>All of it public.</em></h2>
         <p>Every arrow is an on-chain transaction you can look up. When a wallet trades, its path lights up.</p>
       </header>
       <div class="panel reveal">
@@ -159,7 +150,7 @@
     <section class="section container" id="market">
       <header class="sec-head reveal">
         <span class="eyebrow">Market</span>
-        <h2>Every wallet trade, on the chart</h2>
+        <h2>Every wallet trade. <em>On the chart.</em></h2>
         <p>Trades from the ten wallets are pinned to the candle where they landed. Hover a candle for detail.</p>
       </header>
       <div class="panel reveal" id="chart">
@@ -192,7 +183,7 @@
     <section class="section container" id="wallets">
       <header class="sec-head reveal">
         <span class="eyebrow">Wallets</span>
-        <h2>Ten wallets. All public.</h2>
+        <h2>Ten wallets. <em>All public.</em></h2>
         <p>These are the only wallets the market maker trades from. Balances and activity are read live from Solana in your browser.</p>
       </header>
       <div class="panel reveal">
@@ -216,7 +207,7 @@
     <section class="section container" id="txs">
       <header class="sec-head reveal">
         <span class="eyebrow">Transactions</span>
-        <h2>Every move, straight from the chain</h2>
+        <h2>Every move. <em>Straight from the chain.</em></h2>
         <p>The latest transactions from all ten wallets, decoded in your browser from Solana. Click any one to open it on Solscan.</p>
       </header>
       <div class="panel reveal">
@@ -236,7 +227,7 @@
     <section class="section container" id="rules">
       <header class="sec-head center reveal">
         <span class="eyebrow">Our rules</span>
-        <h2>Commitments you can check</h2>
+        <h2>Our rules. <em>Checkable by anyone.</em></h2>
         <p>Each one is visible on-chain, so you never have to take our word for it.</p>
       </header>
       <div class="rules">
@@ -277,7 +268,7 @@
     <section class="section container narrow" id="faq">
       <header class="sec-head center reveal">
         <span class="eyebrow">FAQ</span>
-        <h2>Common questions</h2>
+        <h2>Questions. <em>Answered.</em></h2>
       </header>
       <div class="faq reveal">
         <details>
@@ -315,10 +306,10 @@
     <section class="container">
       <div class="cta-band reveal">
         <img class="cta-cat" src="assets/img/cat-face.png" alt="" width="76" height="76" />
-        <h2>Don't trust it. Verify it.</h2>
+        <h2>Don't trust it. <em>Verify it.</em></h2>
         <p>Every number on this page is read from Solana, not typed in by us.</p>
         <div class="cta-row">
-          <a class="btn btn-primary btn-lg" id="buyBtn3" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span></a>
+          <a class="btn btn-primary btn-lg" id="buyBtn3" href="#" target="_blank" rel="noopener">Buy <span class="tk">$MM</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn-secondary btn-lg" href="#txs">See the transactions</a>
         </div>
       </div>

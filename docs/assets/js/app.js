@@ -335,6 +335,7 @@
 
     const buy = C.LINKS.buy || (MINT ? `https://pump.fun/coin/${MINT}` : '');
     ['#buyBtn', '#buyBtn2', '#buyBtn3'].forEach((id) => { const a = $(id); if (buy) a.href = buy; else a.hidden = true; });
+    const dex = $('#dexBtn'); if (dex) { if (MINT) dex.href = `https://dexscreener.com/solana/${MINT}`; else dex.hidden = true; }
 
     $('#caValue').textContent = MINT || 'Announced at launch';
     $('#footCaValue').textContent = MINT ? short(MINT, 6) : 'TBA';
