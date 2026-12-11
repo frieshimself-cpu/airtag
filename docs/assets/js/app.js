@@ -135,6 +135,18 @@
     const [frame, agg] = S.tf >= 60 ? ['hour', S.tf / 60] : ['minute', S.tf];
     const j = await getJSON(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${S.market.pair}/ohlcv/${frame}?aggregate=${agg}&limit=300&currency=token&token=${MINT}`);
     S.candles = (j.data?.attributes?.ohlcv_list || []).slice().reverse().map(([t, o, h, l, c]) => ({ t: t * 1000, o: +o, h: +h, l: +l, c: +c }));
+    S.candlesAt = Date.now();
+  }
+
+  // Candles change slowly and GeckoTerminal rate-limits, so fetch them every
+  // 30s; in between, move the last candle with the live DexScreener price.
+  async function refreshCandles() {
+    if (S.candles.length && Date.now() - (S.candlesAt || 0) < 30000) {
+      const k = S.candles[S.candles.length - 1], px = S.market?.priceSol;
+      if (k && px) { k.c = px; k.h = Math.max(k.h, px); k.l = Math.min(k.l, px); }
+      return;
+    }
+    await loadCandles();
   }
 
   // Turn one transaction into entries for each of our wallets it touched.
@@ -439,7 +451,7 @@
     if (manual) btn.disabled = true;
     try { await loadMint(); S.rpcOk = true; } catch { S.rpcOk = false; }
     renderStatus();
-    const [, , act] = await Promise.allSettled([loadBalances(), loadMarket().then(loadCandles), loadActivity()]);
+    const [, , act] = await Promise.allSettled([loadBalances(), loadMarket().then(refreshCandles), loadActivity()]);
     renderStatus();
     renderBalances();
     renderMarket();
