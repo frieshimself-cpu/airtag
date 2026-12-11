@@ -125,6 +125,7 @@
       priceSol: Number(p.priceNative), priceUsd: Number(p.priceUsd),
       chg: p.priceChange?.h24 ?? null, mcap: p.marketCap ?? p.fdv ?? null,
       vol: p.volume?.h24 ?? null, liq: p.liquidity?.usd ?? null,
+      buys: p.txns?.h24?.buys ?? null, sells: p.txns?.h24?.sells ?? null,
       pair: p.pairAddress,
     };
   }
@@ -315,6 +316,50 @@
     c.fillStyle = `rgb(${col})`; c.beginPath(); c.arc(x(pts.length - 1), y(pts[pts.length - 1]), 2.5, 0, 7); c.fill();
   }
 
+  /* ── live ticker tape ────────────────────────────────────── */
+  function renderTape() {
+    const m = S.market, known = S.wallets.filter((w) => w.sol != null);
+    const tot = known.reduce((a, w) => a + w.sol, 0);
+    const last = sortedTx()[0];
+    const item = (k, v, cls = '') => `<span>${k} <b class="${cls}">${esc(v)}</b></span>`;
+    const items = [];
+    if (m) {
+      items.push(item(TK, m.priceUsd ? '$' + GHfmtP(m.priceUsd) : '—'));
+      if (m.chg != null) items.push(item('24h', (m.chg >= 0 ? '+' : '') + Number(m.chg).toFixed(2) + '%', m.chg >= 0 ? 'up' : 'down'));
+      items.push(item('Mkt cap', usd(m.mcap)), item('24h vol', usd(m.vol)), item('Liquidity', usd(m.liq)));
+      if (m.buys != null) items.push(item('24h buys / sells', `${m.buys} / ${m.sells}`));
+    } else items.push(item(TK, S.prelaunch ? 'Pre-launch' : 'Loading…'));
+    items.push(item('SOL in wallets', known.length ? `${sol(tot)} / ${FX.fmt(C.SEED_SOL, 0)}` : '—'));
+    items.push(item('Wallets', `${S.wallets.length} public`), item('Executes via', 'Axiom'), item('Chain', 'Solana'));
+    items.push(item('Last wallet tx', last ? rel(last.ts) : '—'), item('Refresh', 'Every 5s'));
+    const html = items.join('');
+    $('#tape').innerHTML = html + html; // doubled for a seamless loop
+  }
+
+  function manifesto() {
+    const root = $('#mfText'); if (!root) return;
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((t) => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
+          else { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = t; frag.appendChild(sp); }
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+    walk(root);
+    const words = $$('.w', root);
+    const tick = () => {
+      const r = root.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.3)));
+      const lit = Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('on', i < lit));
+    };
+    addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+  }
+
   /* ── interface: menu, card tilt, spotlight ───────────────── */
   function ui() {
     const nav = $('#nav'), mb = $('#menuBtn');
@@ -343,6 +388,9 @@
     $$('.seed').forEach((el) => { el.textContent = FX.fmt(C.SEED_SOL, 0); });
     $('#heroWalletCount').textContent = S.wallets.length;
     $('#vWallets').textContent = S.wallets.length;
+    const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    const word = WORDS[S.wallets.length] || String(S.wallets.length);
+    $$('.wcw').forEach((el) => { el.textContent = el.classList.contains('cap') ? word[0].toUpperCase() + word.slice(1) : word; });
     $('#year').textContent = new Date().getFullYear();
 
     const buy = C.LINKS.buy || (MINT ? `https://pump.fun/coin/${MINT}` : '');
@@ -397,6 +445,7 @@
     renderMarket();
     renderActivity(act.status === 'fulfilled' ? act.value : []);
     renderChart();
+    renderTape();
     document.body.classList.add('ready');
     busy = false;
     if (manual) { btn.disabled = false; FX.toast('Updated from Solana'); }
@@ -409,6 +458,8 @@
   FX.init();
   wire();
   ui();
+  manifesto();
+  renderTape();
   renderStatus();
   renderBalances();
   renderActivity();

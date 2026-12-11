@@ -365,3 +365,67 @@ body:not(.ready) [data-live] { color: transparent !important; border-radius: 4px
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ══ Premium layer ═══════════════════════════════════════════ */
+html { scroll-padding-top: 116px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* film grain */
+body::before { content: ''; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* live ticker tape */
+.tape { position: relative; height: 34px; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(12,12,15,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.nav.scrolled .tape { border-bottom-color: transparent; }
+.tape-track { display: flex; width: max-content; height: 100%; align-items: center; animation: tape 70s linear infinite; }
+.tape:hover .tape-track { animation-play-state: paused; }
+.tape-track span { display: inline-flex; align-items: center; gap: 9px; padding: 0 22px; font: 400 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.tape-track span b { font-weight: 400; color: var(--text); letter-spacing: .02em; }
+.tape-track span b.up { color: var(--live); } .tape-track span b.down { color: var(--sell); }
+.tape-track span::after { content: ''; width: 3px; height: 3px; margin-left: 22px; border-radius: 50%; background: var(--line-3); }
+@keyframes tape { to { transform: translateX(-50%); } }
+
+/* headline reveal */
+.h1-anim .ln { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.h1-anim .ln > * { display: block; transform: translateY(110%); animation: rise 1.15s var(--ease) .1s forwards; }
+.h1-anim .ln:nth-child(2) > * { animation-delay: .22s; }
+@keyframes rise { to { transform: none; } }
+
+/* hero glow behind the mascot card */
+.hero-art { position: relative; }
+.hero-art::before { content: ''; position: absolute; inset: -12% -14%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(61,220,151,.10), rgba(61,220,151,.03) 55%, transparent); filter: blur(10px); animation: breathe 7s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; transform: scale(.96); } }
+
+/* primary button sheen */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); opacity: 0; }
+.btn-primary:hover::after { animation: sheen .9s var(--ease); }
+@keyframes sheen { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+
+/* manifesto: words light up as you scroll */
+.manifesto { padding-top: 160px; }
+.mf-text { margin: 26px 0 0; max-width: 1080px; font-size: clamp(30px, 3.7vw, 54px); font-weight: 400; line-height: 1.16; letter-spacing: -.03em; color: var(--text); }
+.mf-text em { font-family: var(--f-serif); font-style: italic; letter-spacing: -.01em; font-size: 1.06em; }
+.mf-text .w { color: #2c2c33; transition: color .5s var(--ease); }
+.mf-text .w.on { color: var(--text); }
+.mf-text em .w.on { color: var(--soft); }
+.mf-sign { display: flex; align-items: center; gap: 14px; margin-top: 40px; }
+.mf-sign img { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+.mf-sign b { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.2; }
+.mf-sign .mono-label { font-size: 10px; }
+
+@media (max-width: 640px) {
+  .tape { height: 30px; }
+  .tape-track span { padding: 0 16px; font-size: 10.5px; }
+  .tape-track span::after { margin-left: 16px; }
+  .manifesto { padding-top: 110px; }
+  .hero { padding-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h1-anim .ln > * { transform: none; animation: none; }
+  .tape-track { animation: none; }
+  .mf-text .w { color: var(--text); }
+}
